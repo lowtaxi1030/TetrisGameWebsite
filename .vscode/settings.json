@@ -2,7 +2,7 @@
     "editor.formatOnSave": true,
     // 讓 Ruff 處理格式化
     "editor.codeActionsOnSave": {
-        "source.fixAll": "never"
+        "source.fixAll": "always"
     },
     "python.analysis.autoImportCompletions": false,
     "workbench.colorTheme": "Monokai",

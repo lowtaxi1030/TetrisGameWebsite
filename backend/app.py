@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 # import time
+import os
 from pathlib import Path
 
 import flask
@@ -8,7 +9,14 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from . import database as db  # noqa: E402
+DATABASE_TYPE = os.getenv("DATABASE_TYPE", "sqlite").lower()
+
+if DATABASE_TYPE == "sqlite":
+    from .database import sqlite_db as db
+elif DATABASE_TYPE == "postgres":
+    from .database import postgres_db as db
+else:
+    raise ValueError(f"不支援的資料庫類型：{DATABASE_TYPE}")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
@@ -65,4 +73,5 @@ def update_highest_score():
     return {"highest_score": db.get_highest_score(grid_size)}
 
 
-app.run(host="0.0.0.0", port=5000, debug=True)
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)

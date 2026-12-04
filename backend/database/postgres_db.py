@@ -2,7 +2,7 @@ import os
 
 from psycopg_pool import ConnectionPool
 
-from . import config
+from .. import config
 
 pool = ConnectionPool(
     conninfo=os.environ["DATABASE_URL"],
