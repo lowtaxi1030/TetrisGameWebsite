@@ -41,6 +41,11 @@ def grid_size_select_page():
     return flask.render_template("grid_size_select.html")
 
 
+@app.route("/difficulty_select")
+def difficulty_select_page():
+    return flask.render_template("difficulty_select.html")
+
+
 @app.route("/game")
 def game_page():
     return flask.render_template("game.html")

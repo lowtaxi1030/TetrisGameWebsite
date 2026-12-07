@@ -12,7 +12,7 @@ export function randomChoices(population, weights, k = 1) {
     throw new Error("wrong weight value");
   }
 
-  if (Number.isInteger(k)) {
+  if (!Number.isInteger(k)) {
     throw new Error("wrong 'k'");
   }
 
@@ -27,13 +27,14 @@ export function randomChoices(population, weights, k = 1) {
   let result = [];
   loop(k, () => {
     const r = Math.random() * totalWeight;
-    for (i = 0; i < cumulativeWeights.length; i++) {
+    for (let i = 0; i < cumulativeWeights.length; i++) {
       if (r < cumulativeWeights[i]) {
         result.push(population[i]);
         break;
       }
     }
   });
+  return result;
 }
 
 export function sum(values) {

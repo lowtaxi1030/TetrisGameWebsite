@@ -409,7 +409,7 @@ export const PIECES = [
     ],
     weight: 3,
     difficulty: 4,
-    min_grid_size: 6,
+    min_grid_size: 8,
     enabled: true,
   },
   {

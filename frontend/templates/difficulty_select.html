@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/common.css') }}"
+    />
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/difficulty_select.css') }}"
+    />
+    <title>選擇難度</title>
+  </head>
+  <body>
+    <h1>選擇難度</h1>
+    <p>請選擇您想要的遊戲難度：</p>
+    <div id="difficulty-container">
+      <div class="difficulty-card" data-difficulty="extreme">
+        <h2 class="difficulty-name">極難</h2>
+        <p class="difficulty-description">
+          極難模式，僅有少數解法，挑戰你的極限！
+        </p>
+        <span class="difficulty-info">解答數量：1<br />分數倍率：2.0</span>
+      </div>
+
+      <div class="difficulty-card" data-difficulty="hard">
+        <h2 class="difficulty-name">困難</h2>
+        <p class="difficulty-description">
+          困難模式，解法數量適中，適合有一定經驗的玩家！
+        </p>
+        <span class="difficulty-info">解答數量：6<br />分數倍率：1.5</span>
+      </div>
+
+      <div id="normal-card" class="difficulty-card" data-difficulty="normal">
+        <h2 class="difficulty-name">普通</h2>
+        <p class="difficulty-description">
+          普通模式，解法數量較多，適合新手玩家！
+        </p>
+        <span class="difficulty-info">解答數量：15<br />分數倍率：1.2</span>
+      </div>
+
+      <div id="easy-card" class="difficulty-card" data-difficulty="easy">
+        <h2 class="difficulty-name">簡單</h2>
+        <p class="difficulty-description">
+          簡單模式，解法數量豐富，適合所有玩家！
+        </p>
+        <span class="difficulty-info">解答數量：30<br />分數倍率：1.0</span>
+      </div>
+    </div>
+    <button class="button2" id="start-button" disabled>開始遊戲</button>
+    <script
+      src="{{ url_for('static', filename='js/difficulty_select.js') }}"
+      type="module"
+    ></script>
+  </body>
+</html>

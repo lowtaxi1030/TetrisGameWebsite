@@ -1,6 +1,7 @@
 import { Board } from "./board.js";
 import { PIECES } from "./piecePattern.js";
 import { PIECE_STYLE, Piece, rotatePattern } from "./piece.js";
+import * as tool from "../tool.js";
 
 export class Game {
   constructor(rows, cols) {
@@ -11,7 +12,9 @@ export class Game {
     this.pieces = [];
     this.isGameOver = false;
     this.piecesPerTurn = 3;
-    this.maxAttempts = 10;
+    this.maxPieceAttempts = 5; // 單一方塊最多抽選次數
+    this.maxSetAttempts = 5; // 整組方塊最多生成次數
+    this.maxSolutionCount = 100;
     this.generatePieces();
   }
 
@@ -49,50 +52,100 @@ export class Game {
 
     let attempts = 0;
     this.generatePieceSet();
-    while (this.checkGameOver() && attempts < this.maxAttempts - 1) {
+    let solutionCount = this.countPossibleSolutions(
+      this.board,
+      this.pieces.map((piece) => piece.shape),
+    );
+    console.log(
+      `初始方塊集可放置解數量：${solutionCount == 100 ? `(超過)${solutionCount}` : solutionCount}`,
+    );
+    while (solutionCount === 0 && attempts < this.maxSetAttempts - 1) {
       attempts++;
       this.generatePieceSet();
+      console.log(`第 ${attempts} 次重抽：方塊無法放置`);
     }
+    console.log(`方塊集放得下，總重抽次數：${attempts}`);
     this.isGameOver = this.checkGameOver();
+    console.log("--------生成方塊集完成--------");
   }
 
   generatePieceSet() {
     const availablePieces = PIECES.filter(
       (piece) => this.board.rows >= piece.min_grid_size,
     );
-    const totalWeight = availablePieces.reduce(
-      (sum, piece) => sum + piece.weight,
-      0,
-    );
 
     this.pieces = Array.from({ length: this.piecesPerTurn }, (_, id) => {
-      let choice = Math.random() * totalWeight;
-      let selected = availablePieces[availablePieces.length - 1];
-      for (const piece of availablePieces) {
-        choice -= piece.weight;
-        if (choice < 0) {
-          selected = piece;
-          break;
+      let attempts = 0;
+      let rotatedShape;
+      const weights = availablePieces.map((piece) => piece.weight);
+      while (attempts < this.maxPieceAttempts) {
+        let selected = tool.randomChoices(availablePieces, weights, 1)[0];
+        rotatedShape = rotatePattern(
+          selected.shape,
+          Math.floor(Math.random() * 4),
+        );
+
+        if (!this.canPlacePiece(rotatedShape)) {
+          attempts++;
+          console.log(`第 ${attempts} 次重抽：方塊無法放置`);
+          continue;
         }
+
+        break;
       }
+
+      console.log(`方塊可以放置，總重抽次數：${attempts}`);
+      console.log("-------------------------------------");
 
       return new Piece(
         id,
-        rotatePattern(selected.shape, Math.floor(Math.random() * 4)),
+        rotatedShape,
         PIECE_STYLE[Math.floor(Math.random() * PIECE_STYLE.length)],
       );
     });
   }
 
-  checkGameOver() {
-    return this.pieces.every(
-      (piece) =>
-        !this.board.grid.some((row, rowIndex) =>
-          row.some((_, colIndex) =>
-            this.board.canPlace([rowIndex, colIndex], piece.shape),
-          ),
-        ),
+  countPossibleSolutions(board, remainingShapes, solutionCount = { count: 0 }) {
+    if (solutionCount.count >= this.maxSolutionCount) {
+      return solutionCount.count;
+    }
+    if (remainingShapes.length === 0) {
+      solutionCount.count++;
+      return solutionCount.count;
+    }
+    for (let [i, shape] of remainingShapes.entries()) {
+      for (let row = 0; row < board.rows; row++) {
+        for (let col = 0; col < board.cols; col++) {
+          const newBoard = board.simulatePlace([row, col], shape, "default");
+
+          if (newBoard !== null) {
+            // 模擬成功
+            const nextRemainingShapes = remainingShapes.filter(
+              (_, index) => index !== i,
+            );
+
+            this.countPossibleSolutions(
+              newBoard,
+              nextRemainingShapes,
+              solutionCount,
+            );
+          }
+        }
+      }
+    }
+    return solutionCount.count;
+  }
+
+  canPlacePiece(piece) {
+    return this.board.grid.some((row, rowIndex) =>
+      row.some((_, colIndex) =>
+        this.board.canPlace([rowIndex, colIndex], piece),
+      ),
     );
+  }
+
+  checkGameOver() {
+    return this.pieces.every((piece) => !this.canPlacePiece(piece.shape));
   }
 
   reset() {

@@ -76,4 +76,21 @@ export class Board {
       Array(this.cols).fill(null),
     );
   }
+
+  clone() {
+    const newBoard = new Board(this.rows, this.cols);
+    newBoard.grid = this.grid.map((row) => [...row]);
+    return newBoard;
+  }
+
+  simulatePlace(startPos, shape, style) {
+    const newBoard = this.clone();
+    if (!newBoard.canPlace(startPos, shape)) {
+      return null;
+    }
+
+    newBoard.place(startPos, shape, style);
+    newBoard.clearFullLines();
+    return newBoard;
+  }
 }

@@ -91,5 +91,15 @@ body {
 
   font-size: 20px;
   transition: all 0.2s ease;
+  cursor: normal;
+}
+
+.button2:not(:disabled):hover {
+  transform: scale(1.05);
+  cursor: pointer;
+}
+
+.button2:not(:disabled):active {
+  transform: scale(0.95);
   cursor: pointer;
 }
