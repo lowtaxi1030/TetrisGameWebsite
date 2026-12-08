@@ -18,6 +18,12 @@ export class Game {
     this.maxSetAttempts = 8; // 整組方塊最多生成次數
     this.maxSolutionCount = 100; // 計算解法數量上限
 
+    const params = new URLSearchParams(window.location.search);
+
+    this.difficultyConfig = config.DIFFICULTY_LEVELS.find(
+      (level) => level.id === params.get("difficulty"),
+    );
+
     this.saveData = saveData;
     if (this.saveData) {
       this.board = new Board(
@@ -30,15 +36,6 @@ export class Game {
         (piece) => new Piece(piece.id, piece.shape, piece.style),
       );
       this.isGameOver = this.saveData.game.isGameOver;
-      this.difficultyConfig = config.DIFFICULTY_LEVELS.find(
-        (level) => level.id === this.saveData.settings.difficulty,
-      );
-
-      const params = new URLSearchParams(window.location.search);
-
-      this.difficultyConfig = config.DIFFICULTY_LEVELS.find(
-        (level) => level.id === params.get("difficulty"),
-      );
     } else {
       this.generatePieces();
     }
