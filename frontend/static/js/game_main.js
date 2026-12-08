@@ -3,6 +3,7 @@ import { state } from "./gameState.js";
 import { draw } from "./renderer.js";
 import * as input from "./input/game_input.js";
 import { Game } from "./game/game.js";
+import { loadGame } from "./game/storage.js";
 
 const canvas = document.getElementById("game-board");
 const resetButton = document.getElementById("reset-button");
@@ -21,7 +22,8 @@ function setupInputs() {
 }
 
 function init() {
-  state.game = new Game(gridSize, gridSize);
+  const saveData = loadGame();
+  state.game = new Game(gridSize, gridSize, saveData);
   setupInputs();
 }
 

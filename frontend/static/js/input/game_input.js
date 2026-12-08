@@ -29,14 +29,12 @@ export function handleMouseMove(event) {
   state.mousePos = [event.offsetX, event.offsetY];
 }
 
-export async function handleMouseUp() {
+export function handleMouseUp() {
   if (state.game.isGameOver || !state.isDragging) return;
 
-  await handlePlacePiece();
+  handlePlacePiece();
   state.isDragging = false;
   state.selectedPieceId = null;
-
-  draw();
 }
 
 async function handlePlacePiece() {
@@ -73,6 +71,4 @@ export function handleResetGame() {
   state.pendingPlacement = null;
   state.selectedPieceId = null;
   state.isDragging = false;
-
-  draw();
 }

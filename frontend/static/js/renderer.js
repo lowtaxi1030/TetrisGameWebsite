@@ -52,30 +52,108 @@ function drawShape(startPos, poses) {
   ctx.fill();
 }
 
+// let frameCount = 0;
+
+// const timings = {
+//   drawBoard: 0,
+//   drawPendingPlacement: 0,
+//   drawPlacementHint: 0,
+//   drawPieces: 0,
+//   drawPreview: 0,
+//   total: 0,
+// };
+
+// let previousFrameTime = null;
+// let frameIntervalTotal = 0;
+// let frameIntervalCount = 0;
+
 export function draw() {
+  // const currentFrameTime = performance.now();
+
+  // if (previousFrameTime !== null) {
+  //   frameIntervalTotal += currentFrameTime - previousFrameTime;
+  //   frameIntervalCount++;
+  // }
+
+  // previousFrameTime = currentFrameTime;
+
+  // const frameStart = performance.now();
+
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   displayHighestScore();
   displayScore();
+
+  // let start = performance.now();
   drawBoard(state.game.board.grid, config.getGridSize(state.game.board.grid));
+  // timings.drawBoard += performance.now() - start;
+
+  // start = performance.now();
   drawPendingPlacement();
+  // timings.drawPendingPlacement += performance.now() - start;
+
+  // start = performance.now();
   drawPlacementHint();
+  // timings.drawPlacementHint += performance.now() - start;
+
+  // start = performance.now();
   drawPieces(state.game.pieces);
+  // timings.drawPieces += performance.now() - start;
+
+  // start = performance.now();
   drawPreview(state.game.pieces);
+  // timings.drawPreview += performance.now() - start;
 
   drawGameOver();
 
-  requestAnimationFrame(() => draw());
+  // timings.total += performance.now() - frameStart;
+  // frameCount++;
+
+  // if (frameCount >= 60) {
+  //   console.table({
+  //     "平均耗時 (ms)": Object.fromEntries(
+  //       Object.entries(timings).map(([key, value]) => [
+  //         key,
+  //         (value / frameCount).toFixed(3),
+  //       ]),
+  //     ),
+  //   });
+
+  //   console.log("平均 FPS:", (1000 / (timings.total / frameCount)).toFixed(2));
+
+  //   frameCount = 0;
+  //   Object.keys(timings).forEach((key) => {
+  //     timings[key] = 0;
+  //   });
+
+  //   console.log(
+  //     "實際平均 FPS：",
+  //     (1000 / (frameIntervalTotal / frameIntervalCount)).toFixed(2),
+  //   );
+
+  //   frameIntervalTotal = 0;
+  //   frameIntervalCount = 0;
+  // }
+
+  requestAnimationFrame(draw);
 }
 
 const highestScoreDisplay = document.getElementById("highest-score");
+let lastHighestScore = null;
 function displayHighestScore() {
-  highestScoreDisplay.textContent = `最高分數：${state.highestScore}`;
+  if (state.highestScore !== lastHighestScore) {
+    highestScoreDisplay.textContent = `最高分數：${state.highestScore}`;
+    lastHighestScore = state.highestScore;
+  }
 }
 
 const scoreDisplay = document.getElementById("score-display");
+let lastScore = null;
 function displayScore() {
-  scoreDisplay.textContent = `分數：${state.game.score}`;
+  if (state.game.score !== lastScore) {
+    scoreDisplay.textContent = `分數：${state.game.score}`;
+    lastScore = state.game.score;
+  }
 }
 
 /**
@@ -109,18 +187,13 @@ function drawCell(
   borderColor = null,
   alpha = 1.0,
 ) {
-  ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = config.arrayToRGB(gridColor);
   ctx.fillRect(startPos[1], startPos[0], gridSize, gridSize);
-  ctx.restore();
 
   if (borderColor !== null) {
-    ctx.save();
-    ctx.globalAlpha = alpha;
     ctx.strokeStyle = config.arrayToRGB(borderColor);
     ctx.strokeRect(startPos[1], startPos[0], gridSize, gridSize);
-    ctx.restore();
   }
 }
 

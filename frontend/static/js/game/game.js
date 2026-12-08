@@ -3,9 +3,10 @@ import { PIECES } from "./piecePattern.js";
 import { PIECE_STYLE, Piece, rotatePattern } from "./piece.js";
 import * as config from "../config.js";
 import * as tool from "../tool.js";
+import { saveGame } from "./storage.js";
 
 export class Game {
-  constructor(rows, cols) {
+  constructor(rows, cols, saveData = null) {
     this.rows = rows;
     this.cols = cols;
     this.board = new Board(rows, cols);
@@ -14,15 +15,33 @@ export class Game {
     this.isGameOver = false;
     this.piecesPerTurn = 3;
     this.maxPieceAttempts = 5; // 單一方塊最多抽選次數
-    this.maxSetAttempts = 5; // 整組方塊最多生成次數
-    this.maxSolutionCount = 100;
+    this.maxSetAttempts = 8; // 整組方塊最多生成次數
+    this.maxSolutionCount = 100; // 計算解法數量上限
+
+    this.saveData = saveData;
+    if (this.saveData) {
+      this.board = new Board(
+        this.saveData.game.board.rows,
+        this.saveData.game.board.cols,
+      );
+      this.board.grid = this.saveData.game.board.grid.map((row) => [...row]);
+      this.score = this.saveData.game.score;
+      this.pieces = this.saveData.game.pieces.map(
+        (piece) => new Piece(piece.id, piece.shape, piece.style),
+      );
+      this.isGameOver = this.saveData.game.isGameOver;
+      this.difficultyConfig = config.DIFFICULTY_LEVELS.find(
+        (level) => level.id === this.saveData.settings.difficulty,
+      );
+    } else {
+      this.generatePieces();
+    }
 
     const params = new URLSearchParams(window.location.search);
+
     this.difficultyConfig = config.DIFFICULTY_LEVELS.find(
       (level) => level.id === params.get("difficulty"),
     );
-
-    this.generatePieces();
   }
 
   placePiece(pieceId, startPos) {
@@ -52,10 +71,12 @@ export class Game {
     } else {
       this.isGameOver = this.checkGameOver();
     }
+    saveGame(this);
     return true;
   }
 
   generatePieces() {
+    // console.log("生成方塊時的難度：", this.difficultyConfig.id);
     if (this.isGameOver) return;
 
     let attempts = 0;
@@ -65,10 +86,15 @@ export class Game {
       this.pieces.map((piece) => piece.shape),
     );
     console.log(
-      `初始方塊集可放置解數量：${solutionCount == 100 ? `(超過)${solutionCount}` : solutionCount}`,
+      `===== 方塊生成開始 =====\n
+      難度：${this.difficultyConfig.name}\n
+      目標解答數量：${this.difficultyConfig.minSolutions}~${this.difficultyConfig.maxSolutions}\n
+      第 0 組：找到 ${solutionCount} 個解答\n\n`,
     );
     while (
-      solutionCount < this.difficultyConfig.minSolutions &&
+      (solutionCount < this.difficultyConfig.minSolutions ||
+        (this.difficultyConfig.maxSolutions !== null &&
+          solutionCount > this.difficultyConfig.maxSolutions)) &&
       attempts < this.maxSetAttempts - 1
     ) {
       attempts++;
@@ -77,21 +103,43 @@ export class Game {
         this.board,
         this.pieces.map((piece) => piece.shape),
       );
+      const reason =
+        solutionCount < this.difficultyConfig.minSolutions
+          ? "原因：解答數量不足"
+          : solutionCount > this.difficultyConfig.maxSolutions
+            ? "原因：解答數量過多"
+            : null;
+
       console.log(
-        `第 ${attempts} 次重抽，可放置解數量：${solutionCount == 100 ? `(超過)${solutionCount}` : solutionCount}`,
+        `第 ${attempts} 次重抽：找到 ${solutionCount} 個解答`,
+        reason ?? "結果：符合難度",
       );
-      console.log("最低解答數量：", this.difficultyConfig.minSolutions);
-      console.log("目前解答數量：", solutionCount);
     }
-    console.log(`方塊集放得下，總重抽次數：${attempts}`);
     this.isGameOver = this.checkGameOver();
     console.log("--------生成方塊集完成--------");
   }
 
+  getAvailablePieces() {
+    return PIECES.filter((piece) => {
+      // 棋盤大小
+      const fitsBoard =
+        this.board.rows >= piece.min_grid_size &&
+        this.board.cols >= piece.min_grid_size;
+
+      // 是否啟用
+      const isEnabled = piece.enabled;
+
+      // 遊戲難度是否符合
+      const meetsDifficulty =
+        config.DIFFICULTY_RANK[this.difficultyConfig.id] >=
+        piece.minGameDifficulty;
+
+      return fitsBoard && isEnabled && meetsDifficulty;
+    });
+  }
+
   generatePieceSet() {
-    const availablePieces = PIECES.filter(
-      (piece) => this.board.rows >= piece.min_grid_size,
-    );
+    const availablePieces = this.getAvailablePieces();
 
     this.pieces = Array.from({ length: this.piecesPerTurn }, (_, id) => {
       let attempts = 0;
@@ -106,15 +154,11 @@ export class Game {
 
         if (!this.canPlacePiece(rotatedShape)) {
           attempts++;
-          console.log(`第 ${attempts} 次重抽：方塊無法放置`);
           continue;
         }
 
         break;
       }
-
-      console.log(`方塊可以放置，總重抽次數：${attempts}`);
-      console.log("-------------------------------------");
 
       return new Piece(
         id,
@@ -125,7 +169,7 @@ export class Game {
   }
 
   countPossibleSolutions(board, remainingShapes, solutionCount = { count: 0 }) {
-    if (solutionCount.count >= this.difficultyConfig.maxSolutions) {
+    if (solutionCount.count >= this.maxSolutionCount) {
       return solutionCount.count;
     }
     if (remainingShapes.length === 0) {
@@ -133,8 +177,17 @@ export class Game {
       return solutionCount.count;
     }
     for (let [i, shape] of remainingShapes.entries()) {
+      if (solutionCount.count >= this.maxSolutionCount) {
+        return solutionCount.count;
+      }
       for (let row = 0; row < board.rows; row++) {
+        if (solutionCount.count >= this.maxSolutionCount) {
+          return solutionCount.count;
+        }
         for (let col = 0; col < board.cols; col++) {
+          if (solutionCount.count >= this.maxSolutionCount) {
+            return solutionCount.count;
+          }
           const newBoard = board.simulatePlace([row, col], shape, "default");
 
           if (newBoard !== null) {

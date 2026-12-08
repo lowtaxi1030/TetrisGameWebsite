@@ -1,0 +1,30 @@
+// import * as config from "./config.js";
+
+export function saveGame(game) {
+  const saveData = {
+    version: 1,
+
+    game: {
+      board: {
+        rows: game.board.rows,
+        cols: game.board.cols,
+        grid: game.board.grid,
+      },
+      score: game.score,
+      pieces: game.pieces,
+      isGameOver: game.isGameOver,
+    },
+
+    settings: {
+      difficulty: game.difficultyConfig.id,
+    },
+  };
+
+  localStorage.setItem("tetrisGame", JSON.stringify(saveData));
+}
+
+export function loadGame() {
+  const saveData = JSON.parse(localStorage.getItem("tetrisGame"));
+
+  return saveData ?? null;
+}

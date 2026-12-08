@@ -56,7 +56,7 @@ export const DIFFICULTY_LEVELS = [
     id: "normal",
     name: "普通",
     minSolutions: 40,
-    maxSolutions: 100,
+    maxSolutions: null,
     multiplier: 1.2,
     color: "#FFFF00",
     backgroundColor: ["#FFE082", "#f8c728"],
@@ -66,10 +66,17 @@ export const DIFFICULTY_LEVELS = [
     id: "easy",
     name: "簡單",
     minSolutions: 70,
-    maxSolutions: 100,
+    maxSolutions: null,
     multiplier: 1.0,
     color: "#00FF00",
     backgroundColor: ["#81C784", "#3fe347"],
     description: "簡單模式，解法數量豐富，適合所有玩家！",
   },
 ];
+
+export const DIFFICULTY_RANK = {
+  easy: 1,
+  normal: 2,
+  hard: 3,
+  extreme: 4,
+};
