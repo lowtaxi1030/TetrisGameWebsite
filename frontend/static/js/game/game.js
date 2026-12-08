@@ -33,15 +33,15 @@ export class Game {
       this.difficultyConfig = config.DIFFICULTY_LEVELS.find(
         (level) => level.id === this.saveData.settings.difficulty,
       );
+
+      const params = new URLSearchParams(window.location.search);
+
+      this.difficultyConfig = config.DIFFICULTY_LEVELS.find(
+        (level) => level.id === params.get("difficulty"),
+      );
     } else {
       this.generatePieces();
     }
-
-    const params = new URLSearchParams(window.location.search);
-
-    this.difficultyConfig = config.DIFFICULTY_LEVELS.find(
-      (level) => level.id === params.get("difficulty"),
-    );
   }
 
   placePiece(pieceId, startPos) {
