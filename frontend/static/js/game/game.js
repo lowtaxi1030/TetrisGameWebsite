@@ -26,16 +26,23 @@ export class Game {
 
     this.saveData = saveData;
     if (this.saveData) {
-      this.board = new Board(
-        this.saveData.game.board.rows,
-        this.saveData.game.board.cols,
-      );
-      this.board.grid = this.saveData.game.board.grid.map((row) => [...row]);
-      this.score = this.saveData.game.score;
-      this.pieces = this.saveData.game.pieces.map(
-        (piece) => new Piece(piece.id, piece.shape, piece.style),
-      );
-      this.isGameOver = this.saveData.game.isGameOver;
+      if (
+        this.board.rows === this.saveData.game.board.rows &&
+        this.board.cols === this.saveData.game.board.cols
+      ) {
+        this.board = new Board(
+          this.saveData.game.board.rows,
+          this.saveData.game.board.cols,
+        );
+        this.board.grid = this.saveData.game.board.grid.map((row) => [...row]);
+        this.score = this.saveData.game.score;
+        this.pieces = this.saveData.game.pieces.map(
+          (piece) => new Piece(piece.id, piece.shape, piece.style),
+        );
+        this.isGameOver = this.saveData.game.isGameOver;
+      } else {
+        this.generatePieces();
+      }
     } else {
       this.generatePieces();
     }
