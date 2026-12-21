@@ -1,6 +1,6 @@
 import { draw, piecePositions } from "../renderer.js";
 import { state } from "../gameState.js";
-import * as api from "../api.js";
+import * as api from "../shared/api.js";
 import { getPlacementPosition } from "../placement.js";
 
 const canvas = document.getElementById("game-board");
@@ -57,7 +57,8 @@ async function submitHighestScore() {
   try {
     const result = await api.updateHighestScore(
       state.game.board.rows,
-      state.game.score,
+      state.game.difficultyConfig.id,
+      state.game.score
     );
     state.highestScore = Math.max(state.highestScore, result.highest_score);
   } catch (error) {

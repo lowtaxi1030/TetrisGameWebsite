@@ -1,7 +1,7 @@
 import { Board } from "./board.js";
 import { PIECES } from "./piecePattern.js";
 import { PIECE_STYLE, Piece, rotatePattern } from "./piece.js";
-import * as config from "../config.js";
+import * as config from "../shared/config.js";
 import * as tool from "../tool.js";
 import { saveGame } from "./storage.js";
 
@@ -101,18 +101,22 @@ export class Game {
           solutionCount > this.difficultyConfig.maxSolutions)) &&
       attempts < this.maxSetAttempts - 1
     ) {
-      attempts++;
       this.generatePieceSet();
       solutionCount = this.countPossibleSolutions(
         this.board,
         this.pieces.map((piece) => piece.shape),
       );
-      const reason =
+      let reason =
         solutionCount < this.difficultyConfig.minSolutions
           ? "原因：解答數量不足"
           : solutionCount > this.difficultyConfig.maxSolutions
             ? "原因：解答數量過多"
             : null;
+      if (solutionCount !== 0) {
+        attempts++;
+      } else {
+        reason = "原因：一個解答都沒有，重新生成方塊集(不算次數)";
+      }
 
       console.log(
         `第 ${attempts} 次重抽：找到 ${solutionCount} 個解答`,

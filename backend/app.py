@@ -58,7 +58,7 @@ def settings_page():
 
 @app.route("/api/highest-scores", methods=["GET"])
 def get_highest_scores():
-    return {"scores": db.get_all_highest_scores()}
+    return db.get_all_highest_scores()
 
 
 @app.route("/api/highest-scores", methods=["POST"])
@@ -74,8 +74,12 @@ def update_highest_score():
     if type(score) is not int or score < 0:
         flask.abort(400, "score must be a non-negative integer")
 
-    db.update_highest_score(grid_size, score)
-    return {"highest_score": db.get_highest_score(grid_size)}
+    difficulty = result.get("difficulty")
+    if not isinstance(difficulty, str):
+        flask.abort(400, "difficulty must be a string")
+
+    db.update_highest_score(grid_size, difficulty, score)
+    return {"highest_score": db.get_highest_score(grid_size, difficulty)}
 
 
 if __name__ == "__main__":

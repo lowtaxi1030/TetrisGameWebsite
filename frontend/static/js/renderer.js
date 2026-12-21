@@ -1,4 +1,4 @@
-import * as config from "./config.js";
+import * as config from "./shared/config.js";
 import { state } from "./gameState.js";
 import { isValidPlacement } from "./placement.js";
 import { getPlacementPosition } from "./placement.js";

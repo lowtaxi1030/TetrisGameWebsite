@@ -13,32 +13,27 @@ def get_connection():
 def init_db():
     with closing(get_connection()) as connection:
         with connection:
-            connection.execute("""
-                CREATE TABLE IF NOT EXISTS highest_scores (
-                    grid_size INTEGER PRIMARY KEY,
-                    score INTEGER NOT NULL
-                );
-            """)
-
             connection.execute(
                 """
-                INSERT INTO highest_scores (grid_size, score)
-                VALUES (?, ?)
-                ON CONFLICT (grid_size) DO NOTHING;
+                CREATE TABLE IF NOT EXISTS highest_scores (
+                    grid_size INTEGER NOT NULL,
+                    difficulty TEXT NOT NULL,
+                    score INTEGER NOT NULL,
+                    PRIMARY KEY (grid_size, difficulty)
+                );
                 """,
-                (config.GRID_SIZE, 0),
             )
 
 
-def get_highest_score(grid_size: int) -> int:
+def get_highest_score(grid_size: int, difficulty: str) -> int:
     with closing(get_connection()) as connection:
         with connection:
             cursor = connection.execute(
                 """
                 SELECT score FROM highest_scores
-                WHERE grid_size = ?;
+                WHERE grid_size = ? AND difficulty = ?;
                 """,
-                (grid_size,),
+                (grid_size, difficulty),
             )
 
             result = cursor.fetchone()
@@ -51,25 +46,39 @@ def get_all_highest_scores():
         with connection:
             cursor = connection.execute(
                 """
-                SELECT grid_size, score
+                SELECT grid_size, difficulty, score
                 FROM highest_scores
-                ORDER BY grid_size;
+                ORDER BY grid_size, difficulty;
                 """,
             )
             result = cursor.fetchall()
-            return [{"grid_size": row["grid_size"], "score": row["score"]} for row in result]
+        result_dict = {"scores": []}
+        for r in result:
+            if not result_dict["scores"] or all(item["grid_size"] != r["grid_size"] for item in result_dict["scores"]):
+                result_dict["scores"].append(
+                    {
+                        "grid_size": r["grid_size"],
+                        "difficulties": {
+                            r["difficulty"]: r["score"],
+                        },
+                    }
+                )
+            else:
+                score_item = next(item for item in result_dict["scores"] if r["grid_size"] == item["grid_size"])
+                score_item["difficulties"][r["difficulty"]] = r["score"]
+        return result_dict
 
 
-def update_highest_score(grid_size: int, score: int):
+def update_highest_score(grid_size: int, difficulty: str, score: int):
     with closing(get_connection()) as connection:
         with connection:
             connection.execute(
                 """
-                INSERT INTO highest_scores (grid_size, score)
-                VALUES (?, ?)
-                ON CONFLICT (grid_size)
+                INSERT INTO highest_scores (grid_size, difficulty, score)
+                VALUES (?, ?, ?)
+                ON CONFLICT (grid_size, difficulty)
                 DO UPDATE SET
                     score = MAX(highest_scores.score, EXCLUDED.score);
                 """,
-                (grid_size, score),
+                (grid_size, difficulty, score),
             )

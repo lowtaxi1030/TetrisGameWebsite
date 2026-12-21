@@ -1,4 +1,4 @@
-import * as colors from "./colors.js";
+import * as colors from "./shared/colors.js";
 
 export const pieceStyle = {
   red: {

@@ -2,7 +2,7 @@ import os
 
 from psycopg_pool import ConnectionPool
 
-from .. import config
+# from .. import config
 
 pool = ConnectionPool(
     conninfo=os.environ["DATABASE_URL"],
@@ -15,29 +15,22 @@ def init_db():
     with pool.connection() as connection:
         connection.execute("""
             CREATE TABLE IF NOT EXISTS highest_scores (
-                grid_size INTEGER PRIMARY KEY,
-                score INTEGER NOT NULL
+                grid_size INTEGER NOT NULL,
+                difficulty TEXT NOT NULL,
+                score INTEGER NOT NULL,
+                PRIMARY KEY (grid_size, difficulty)
             );
         """)
 
-        connection.execute(
-            """
-            INSERT INTO highest_scores (grid_size, score)
-            VALUES (%s, %s)
-            ON CONFLICT (grid_size) DO NOTHING;
-            """,
-            (config.GRID_SIZE, 0),
-        )
 
-
-def get_highest_score(grid_size: int) -> int:
+def get_highest_score(grid_size: int, difficulty: str) -> int:
     with pool.connection() as connection:
         cursor = connection.execute(
             """
             SELECT score FROM highest_scores
-            WHERE grid_size = %s;
+            WHERE grid_size = %s AND difficulty = %s;
             """,
-            (grid_size,),
+            (grid_size, difficulty),
         )
 
         result = cursor.fetchone()
@@ -49,24 +42,43 @@ def get_all_highest_scores():
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT grid_size, score
+                SELECT grid_size, difficulty, score
                 FROM highest_scores
-                ORDER BY grid_size;
+                ORDER BY grid_size, difficulty;
                 """,
             )
             result = cursor.fetchall()
-        return [{"grid_size": g, "score": s} for g, s in result]
+            """[
+                {"grid_size": 10, "difficulty": "easy", "score": 100},
+                {"grid_size": 10, "difficulty": "hard", "score": 300},
+                {"grid_size": 15, "difficulty": "easy", "score": 200},
+            ]"""
+        result_dict = {"scores": []}
+        for r in result:
+            if not result_dict["scores"] or all(item["grid_size"] != r["grid_size"] for item in result_dict["scores"]):
+                result_dict["scores"].append(
+                    {
+                        "grid_size": r["grid_size"],
+                        "difficulties": {
+                            r["difficulty"]: r["score"],
+                        },
+                    }
+                )
+            else:
+                score_item = next(item for item in result_dict["scores"] if r["grid_size"] == item["grid_size"])
+                score_item["difficulties"][r["difficulty"]] = r["score"]
+        return result_dict
 
 
-def update_highest_score(grid_size: int, score: int):
+def update_highest_score(grid_size: int, difficulty: str, score: int):
     with pool.connection() as connection:
         connection.execute(
             """
-            INSERT INTO highest_scores (grid_size, score)
-            VALUES (%s, %s)
-            ON CONFLICT (grid_size)
+            INSERT INTO highest_scores (grid_size, difficulty, score)
+            VALUES (%s, %s, %s)
+            ON CONFLICT (grid_size, difficulty)
             DO UPDATE SET
                 score = GREATEST(highest_scores.score, EXCLUDED.score);
             """,
-            (grid_size, score),
+            (grid_size, difficulty, score),
         )

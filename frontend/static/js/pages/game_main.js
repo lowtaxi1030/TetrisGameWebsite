@@ -1,9 +1,9 @@
-import { fetchHighestScores } from "./api.js";
-import { state } from "./gameState.js";
-import { draw } from "./renderer.js";
-import * as input from "./input/game_input.js";
-import { Game } from "./game/game.js";
-import { loadGame } from "./game/storage.js";
+import * as api from "../shared/api.js";;
+import { state } from "../gameState.js";
+import { draw } from "../renderer.js";
+import * as input from "../input/game_input.js";
+import { Game } from "../game/game.js";
+import { loadGame } from "../game/storage.js";
 
 const canvas = document.getElementById("game-board");
 const resetButton = document.getElementById("reset-button");
@@ -32,8 +32,12 @@ init();
 draw();
 
 try {
-  const result = await fetchHighestScores();
-  const record = result.scores.find((item) => item.grid_size === gridSize);
+  const result = await api.fetchHighestScores();
+  const record = result.scores.find(
+    (item) =>
+      item.grid_size === gridSize &&
+      item.difficulty === state.game.difficultyConfig.id,
+  );
   state.highestScore = Math.max(state.highestScore, record?.score ?? 0);
 } catch (error) {
   console.error("取得最高分失敗：", error);

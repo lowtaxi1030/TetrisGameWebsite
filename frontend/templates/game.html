@@ -16,12 +16,12 @@
       href="{{ url_for('static', filename='css/game.css') }}"
     />
 
-    <title>俄羅斯方塊</title>
+    <title>方塊消除</title>
   </head>
 
   <body>
     <header>
-      <h1>俄羅斯方塊</h1>
+      <h1>方塊消除</h1>
       <p id="highest-score" class="hint1">最高分數：0</p>
     </header>
     <p id="score-display" class="text1">分數：0</p>
@@ -33,7 +33,7 @@
       </div>
     </div>
     <script
-      src="{{ url_for('static', filename='js/game_main.js') }}"
+      src="{{ url_for('static', filename='js/pages/game_main.js') }}"
       type="module"
     ></script>
   </body>

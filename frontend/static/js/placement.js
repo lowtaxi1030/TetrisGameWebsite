@@ -1,5 +1,5 @@
 import { state } from "./gameState.js";
-import * as config from "./config.js";
+import * as config from "./shared/config.js";
 
 export function isValidPlacement(grid, piece, startPos) {
   for (let i = 0; i < piece.shape.length; i++) {

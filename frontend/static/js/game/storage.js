@@ -1,4 +1,4 @@
-// import * as config from "./config.js";
+// import * as config from "../shared/config.js";
 
 export function saveGame(game) {
   // 可能需要在game外面再包一層grid_size

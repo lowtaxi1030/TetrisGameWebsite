@@ -14,13 +14,13 @@
       rel="stylesheet"
       href="{{ url_for('static', filename='css/index.css') }}"
     />
-    <title>Tetris Game</title>
+    <title>Block Puzzle</title>
   </head>
 
   <body>
     <header>
-      <h1 class="title">俄羅斯方塊</h1>
-      <p class="text2">TETRIS GAME</p>
+      <h1 class="title">方塊消除</h1>
+      <p class="text2">BLOCK PUZZLE</p>
       <main>
         <nav id="main-menu">
           <button class="big-button" id="start-button">開始遊戲</button>
@@ -29,7 +29,7 @@
         <section id="highest-scores">
           <h2 id="score-list-title">最高分紀錄</h2>
           <div id="score-list">
-            <!-- 由 JavaScript 動態填入紀錄 -->
+            <p>載入資料中...</p>
           </div>
         </section>
       </main>
@@ -37,7 +37,7 @@
 
     <!-- 載入 js -->
     <script
-      src="{{ url_for('static', filename='js/index.js') }}"
+      src="{{ url_for('static', filename='js/pages/index.js') }}"
       type="module"
     ></script>
   </body>
