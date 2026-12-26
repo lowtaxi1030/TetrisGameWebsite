@@ -3,6 +3,7 @@ import { state } from "./gameState.js";
 import { isValidPlacement } from "./placement.js";
 import { getPlacementPosition } from "./placement.js";
 import { pieceStyle } from "./pieceStyle.js";
+import * as tool from "./shared/tool.js";
 
 const canvas = document.getElementById("game-board");
 const ctx = canvas.getContext("2d");
@@ -247,7 +248,7 @@ export let piecePositions = [];
 
 function drawPieces(pieces) {
   piecePositions = [];
-  let pieceSize = Math.min(config.getGridSize(state.game.board.grid) * 0.8, 35);
+  let pieceSize = tool.clamp(15, 35, config.getGridSize(state.game.board.grid) * 0.8);
   const areaWidth = canvas.width / pieces.length;
   for (let i = 0; i < pieces.length; i++) {
     let isBeingDrag =

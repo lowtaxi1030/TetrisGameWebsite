@@ -8,6 +8,8 @@ export function handleDifficultyCardClick(event, startButton) {
   card.classList.add("selected");
   selectedDifficulty = card;
   startButton.disabled = false;
+  document.body.dataset.difficulty = card.dataset.difficulty;
+  console.log(card.dataset.difficulty);
 }
 
 export function handleStartButtonClick() {

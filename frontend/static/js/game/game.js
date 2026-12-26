@@ -2,7 +2,7 @@ import { Board } from "./board.js";
 import { PIECES } from "./piecePattern.js";
 import { PIECE_STYLE, Piece, rotatePattern } from "./piece.js";
 import * as config from "../shared/config.js";
-import * as tool from "../tool.js";
+import * as tool from "../shared/tool.js";
 import { saveGame } from "./storage.js";
 
 export class Game {
@@ -28,7 +28,8 @@ export class Game {
     if (this.saveData) {
       if (
         this.board.rows === this.saveData.game.board.rows &&
-        this.board.cols === this.saveData.game.board.cols
+        this.board.cols === this.saveData.game.board.cols &&
+        this.difficultyConfig.id === this.saveData.settings.difficulty
       ) {
         this.board = new Board(
           this.saveData.game.board.rows,

@@ -50,3 +50,7 @@ export function loop(times, func) {
     func();
   }
 }
+
+export function clamp(start, end, num) {
+  return Math.min(Math.max(num, start), end);
+}

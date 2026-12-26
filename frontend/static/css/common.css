@@ -12,6 +12,9 @@ body {
 }
 
 body {
+  background-attachment: fixed;
+  image-rendering: pixelated;
+
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -30,12 +33,12 @@ body {
 
 .text1 {
   color: var(--text-light);
-  font-size: larger;
+  font-size: 18px;
 }
 
 .text2 {
   color: var(--text-light);
-  font-size: 25px;
+  font-size: 18px;
 }
 
 .button1 {

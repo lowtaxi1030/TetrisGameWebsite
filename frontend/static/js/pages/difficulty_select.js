@@ -1,5 +1,6 @@
 import * as config from "../shared/config.js";
 import * as input from "../input/difficulty_select_input.js";
+import * as api from "../shared/api.js";
 
 const difficultyCardsPattern = {
   extreme: {
@@ -29,22 +30,23 @@ function setCardSelected(card) {
   card.classList.add("selected");
 }
 
-function makeDifficultyCards() {
+function makeDifficultyCards(highestScores) {
   const difficultyCardsContainer = document.getElementById(
     "difficulty-container",
   );
+  difficultyCardsContainer.innerHTML = ""; // 清空容器內容
   for (const [difficulty, pattern] of Object.entries(difficultyCardsPattern)) {
     const difficultyConfig = config.DIFFICULTY_LEVELS.find(
       (level) => level.id === difficulty,
     );
-    const card = createDifficultyCard(difficulty, pattern, difficultyConfig);
+    const card = createDifficultyCard(difficulty, pattern, difficultyConfig, highestScores);
     difficultyCardsContainer.appendChild(card);
   }
 }
 
 const startButton = document.getElementById("start-button");
 
-function createDifficultyCard(difficulty, pattern, difficultyConfig) {
+function createDifficultyCard(difficulty, pattern, difficultyConfig, highestScores) {
   if (!difficultyConfig) {
     console.log(`找不到 ${difficulty} 難易度的資料`);
     return;
@@ -55,20 +57,24 @@ function createDifficultyCard(difficulty, pattern, difficultyConfig) {
   const hr = document.createElement("hr")
   const description = document.createElement("p");
   const solutionCount = document.createElement("p");
+  const highestScore = document.createElement("p");
 
   title.classList.add("difficulty-name");
   hr.classList.add("difficulty-hr");
   description.classList.add("difficulty-description");
   solutionCount.classList.add("solution-count");
+  highestScore.classList.add("highest-score");
 
   title.textContent = pattern.name;
   description.textContent = pattern.description;
   solutionCount.textContent = `最低解法數量：${difficultyConfig.minSolutions}`;
+  highestScore.textContent = `最高分數：${highestScores[difficulty] || 0}`;
 
   card.appendChild(title);
   card.appendChild(hr);
   card.appendChild(description);
   card.appendChild(solutionCount);
+  card.appendChild(highestScore);
 
   if (pattern.id) {
     card.id = pattern.id;
@@ -90,9 +96,10 @@ function setCardBackgroundColor(card, difficultyConfig) {
   card.style.background = `linear-gradient(135deg, ${bgColor[0]}, ${bgColor[1]})`;
 }
 
-function main() {
+async function main() {
+  const highestScore = await api.fetchHighestScores();
   startButton.addEventListener("click", input.handleStartButtonClick);
-  makeDifficultyCards();
+  makeDifficultyCards(highestScore);
 }
 
 main();

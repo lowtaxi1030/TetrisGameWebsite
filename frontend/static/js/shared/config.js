@@ -1,6 +1,6 @@
-export const BOARD_WIDTH = 500;
-export const CANVAS_WIDTH = 600;
-export const CANVAS_HEIGHT = 700;
+export const BOARD_WIDTH = 350;
+export const CANVAS_WIDTH = 450;
+export const CANVAS_HEIGHT = 560;
 
 export function getOffsetX() {
   return Math.floor((CANVAS_WIDTH - BOARD_WIDTH) / 2);
@@ -39,7 +39,7 @@ export const DIFFICULTY_LEVELS = [
     maxSolutions: 60,
     multiplier: 2.0,
     color: "#FF0000",
-    backgroundColor: ["#FF6B6B", "#ea3b3b"],
+    backgroundColor: ["#8c00ff", "#400173"],
     description: "極難模式，僅有少數解法，挑戰你的極限！",
   },
   {
@@ -49,7 +49,7 @@ export const DIFFICULTY_LEVELS = [
     maxSolutions: 99,
     multiplier: 1.5,
     color: "#FFA500",
-    backgroundColor: ["#FFB366", "#e38527"],
+    backgroundColor: ["#c52525", "#d03400"],
     description: "困難模式，解法數量適中，適合有一定經驗的玩家！",
   },
   {
@@ -59,7 +59,7 @@ export const DIFFICULTY_LEVELS = [
     maxSolutions: null,
     multiplier: 1.2,
     color: "#FFFF00",
-    backgroundColor: ["#FFE082", "#f8c728"],
+    backgroundColor: ["#005ca7", "#040a82"],
     description: "普通模式，解法數量較多，適合新手玩家！",
   },
   {
@@ -69,7 +69,7 @@ export const DIFFICULTY_LEVELS = [
     maxSolutions: null,
     multiplier: 1.0,
     color: "#00FF00",
-    backgroundColor: ["#81C784", "#3fe347"],
+    backgroundColor: ["#0fbf15", "#055a08"],
     description: "簡單模式，解法數量豐富，適合所有玩家！",
   },
 ];

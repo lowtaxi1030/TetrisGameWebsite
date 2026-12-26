@@ -25,6 +25,7 @@ function init() {
   const saveData = loadGame();
   state.game = new Game(gridSize, gridSize, saveData);
   setupInputs();
+  document.body.dataset.difficulty = state.game.difficultyConfig.id;
 }
 
 init();
