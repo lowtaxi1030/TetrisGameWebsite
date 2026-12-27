@@ -55,13 +55,13 @@ body {
   transition: all 0.2s ease;
 }
 
-.button1:hover {
+.button1:not(:disabled):hover {
   color: var(--text-light);
   background: #fc0442;
   transform: scale(1.05);
 }
 
-.button1:active {
+.button1:not(:disabled):active {
   color: var(--text-light);
   background: #1d04fc;
   transform: scale(0.95);

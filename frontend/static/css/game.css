@@ -1,4 +1,12 @@
 #highest-score {
+  color: #ffffff;
+}
+
+#score-display {
+  color: #ffffff;
+}
+
+#score-display.is-highest {
   color: #3eff03;
 }
 

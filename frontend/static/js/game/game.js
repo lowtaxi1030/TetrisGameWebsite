@@ -12,6 +12,7 @@ export class Game {
     this.board = new Board(rows, cols);
     this.score = 0;
     this.pieces = [];
+    this.isNewRecord = false;
     this.isGameOver = false;
     this.piecesPerTurn = 3;
     this.maxPieceAttempts = 5; // 單一方塊最多抽選次數
@@ -25,27 +26,26 @@ export class Game {
     );
 
     this.saveData = saveData;
-    if (this.saveData) {
-      if (
-        this.board.rows === this.saveData.game.board.rows &&
-        this.board.cols === this.saveData.game.board.cols &&
-        this.difficultyConfig.id === this.saveData.settings.difficulty
-      ) {
-        this.board = new Board(
-          this.saveData.game.board.rows,
-          this.saveData.game.board.cols,
-        );
-        this.board.grid = this.saveData.game.board.grid.map((row) => [...row]);
-        this.score = this.saveData.game.score;
-        this.pieces = this.saveData.game.pieces.map(
-          (piece) => new Piece(piece.id, piece.shape, piece.style),
-        );
-        this.isGameOver = this.saveData.game.isGameOver;
-      } else {
-        this.generatePieces();
-      }
+    if (
+      this.saveData &&
+      this.board.rows === this.saveData.game.board.rows &&
+      this.board.cols === this.saveData.game.board.cols &&
+      this.difficultyConfig.id === this.saveData.settings.difficulty
+    ) {
+      this.board = new Board(
+        this.saveData.game.board.rows,
+        this.saveData.game.board.cols,
+      );
+      this.board.grid = this.saveData.game.board.grid.map((row) => [...row]);
+      this.score = this.saveData.game.score;
+      this.pieces = this.saveData.game.pieces.map(
+        (piece) => new Piece(piece.id, piece.shape, piece.style),
+      );
+      this.isNewRecord = this.saveData.game.isNewRecord;
+      this.isGameOver = this.saveData.game.isGameOver;
     } else {
       this.generatePieces();
+      this.reset();
     }
   }
 
@@ -84,7 +84,6 @@ export class Game {
     // console.log("生成方塊時的難度：", this.difficultyConfig.id);
     if (this.isGameOver) return;
 
-    let attempts = 0;
     this.generatePieceSet();
     let solutionCount = this.countPossibleSolutions(
       this.board,
@@ -96,6 +95,7 @@ export class Game {
       目標解答數量：${this.difficultyConfig.minSolutions}~${this.difficultyConfig.maxSolutions}\n
       第 0 組：找到 ${solutionCount} 個解答\n\n`,
     );
+    let attempts = 0;
     while (
       (solutionCount < this.difficultyConfig.minSolutions ||
         (this.difficultyConfig.maxSolutions !== null &&
@@ -232,7 +232,9 @@ export class Game {
   reset() {
     this.board.reset();
     this.score = 0;
+    this.isNewRecord = false;
     this.isGameOver = false;
     this.generatePieces();
+    saveGame(this);
   }
 }

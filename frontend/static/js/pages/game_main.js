@@ -1,4 +1,4 @@
-import * as api from "../shared/api.js";;
+import * as api from "../shared/api.js";
 import { state } from "../gameState.js";
 import { draw } from "../renderer.js";
 import * as input from "../input/game_input.js";
@@ -16,7 +16,7 @@ function setupInputs() {
   canvas.addEventListener("pointerdown", input.handleMouseDown);
   canvas.addEventListener("pointermove", input.handleMouseMove);
   canvas.addEventListener("pointerup", input.handleMouseUp);
-  canvas.addEventListener("pointercancel", input.handleMouseUp);
+  // canvas.addEventListener("pointercancel", input.handleMouseUp);
 
   resetButton.addEventListener("click", input.handleResetGame);
 }
@@ -26,6 +26,7 @@ function init() {
   state.game = new Game(gridSize, gridSize, saveData);
   setupInputs();
   document.body.dataset.difficulty = state.game.difficultyConfig.id;
+  console.log(state.game.isNewRecord);
 }
 
 init();

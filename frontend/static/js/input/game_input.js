@@ -37,6 +37,8 @@ export function handleMouseUp() {
   state.selectedPieceId = null;
 }
 
+const scoreDisplay = document.getElementById("score-display");
+
 async function handlePlacePiece() {
   const pieceId = state.selectedPieceId;
   const [row, col] = getPlacementPosition();
@@ -46,8 +48,11 @@ async function handlePlacePiece() {
     const placed = state.game.placePiece(pieceId, [row, col]);
 
     if (placed && state.game.score > state.highestScore) {
+      state.game.isNewRecord = true;
+
       submitHighestScore();
     }
+    scoreDisplay.classList.toggle("is-highest", state.game.isNewRecord);
   } finally {
     state.pendingPlacement = null;
   }
@@ -58,7 +63,7 @@ async function submitHighestScore() {
     const result = await api.updateHighestScore(
       state.game.board.rows,
       state.game.difficultyConfig.id,
-      state.game.score
+      state.game.score,
     );
     state.highestScore = Math.max(state.highestScore, result.highest_score);
   } catch (error) {
@@ -72,4 +77,6 @@ export function handleResetGame() {
   state.pendingPlacement = null;
   state.selectedPieceId = null;
   state.isDragging = false;
+  state.game.isNewRecord = false;
+  scoreDisplay.classList.remove("is-highest");
 }

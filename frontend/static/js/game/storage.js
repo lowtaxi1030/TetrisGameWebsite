@@ -13,6 +13,7 @@ export function saveGame(game) {
       },
       score: game.score,
       pieces: game.pieces,
+      isNewRecord: game.isNewRecord,
       isGameOver: game.isGameOver,
     },
 

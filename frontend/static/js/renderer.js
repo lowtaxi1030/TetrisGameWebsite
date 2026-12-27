@@ -4,9 +4,11 @@ import { isValidPlacement } from "./placement.js";
 import { getPlacementPosition } from "./placement.js";
 import { pieceStyle } from "./pieceStyle.js";
 import * as tool from "./shared/tool.js";
+import { images } from "./shared/image_loader.js";
 
 const canvas = document.getElementById("game-board");
 const ctx = canvas.getContext("2d");
+ctx.imageSmoothingEnabled = false;
 
 // px
 canvas.width = config.CANVAS_WIDTH;
@@ -169,7 +171,8 @@ function drawBoard(grid, gridSize) {
       let y = r * gridSize;
       let x = c * gridSize + config.getOffsetX();
       const style = pieceStyle[grid[r][c]] ?? pieceStyle.empty;
-      drawCell([y, x], gridSize, style.color, style.borderColor);
+      const image = images[style.image] ?? null;
+      drawCell([y, x], gridSize, style.color, style.borderColor, 1.0, image);
     }
   }
 }
@@ -187,15 +190,23 @@ function drawCell(
   gridColor,
   borderColor = null,
   alpha = 1.0,
+  image = null,
 ) {
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = config.arrayToRGB(gridColor);
-  ctx.fillRect(startPos[1], startPos[0], gridSize, gridSize);
+
+  const rect = [startPos[1], startPos[0], gridSize, gridSize];
+  if (image && image.complete && image.naturalWidth > 0) {
+    ctx.drawImage(image, ...rect);
+  } else {
+    ctx.fillStyle = config.arrayToRGB(gridColor);
+    ctx.fillRect(...rect);
+  }
 
   if (borderColor !== null) {
     ctx.strokeStyle = config.arrayToRGB(borderColor);
-    ctx.strokeRect(startPos[1], startPos[0], gridSize, gridSize);
+    ctx.strokeRect(...rect);
   }
+  ctx.globalAlpha = 1.0;
 }
 
 function drawPendingPlacement() {
@@ -248,7 +259,11 @@ export let piecePositions = [];
 
 function drawPieces(pieces) {
   piecePositions = [];
-  let pieceSize = tool.clamp(15, 35, config.getGridSize(state.game.board.grid) * 0.8);
+  let pieceSize = tool.clamp(
+    15,
+    35,
+    config.getGridSize(state.game.board.grid) * 0.8,
+  );
   const areaWidth = canvas.width / pieces.length;
   for (let i = 0; i < pieces.length; i++) {
     let isBeingDrag =
@@ -276,6 +291,7 @@ function drawPiece(
   borderColor = null,
 ) {
   const style = pieceStyle[piece.style] ?? pieceStyle.default;
+  const image = images[style.image] ?? null;
   for (let i = 0; i < piece.shape.length; i++) {
     let pos = piece.shape[i];
     const y = startPos[0] + pos[0] * gridSize;
@@ -286,6 +302,7 @@ function drawPiece(
       gridColor ?? style.color,
       borderColor ?? style.borderColor,
       alpha,
+      image,
     );
   }
 }

@@ -1,18 +1,6 @@
-export const PIECE_STYLE = [
-  "red",
-  "orange",
-  "yellow",
-  "lightGreen",
-  "default",
-  "blue",
-  "purple",
-  "teal",
-  "coral",
-  "indigo",
-  "pink",
-  "cyan",
-  "gold",
-];
+import { pieceStyle } from "../pieceStyle.js";
+
+export const PIECE_STYLE = Object.keys(pieceStyle).filter((key) => key !== "empty")
 
 export function rotatePattern(pattern, turns = 1) {
   let rotated = [...pattern];

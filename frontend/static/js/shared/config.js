@@ -1,5 +1,5 @@
 export const BOARD_WIDTH = 350;
-export const CANVAS_WIDTH = 450;
+export const CANVAS_WIDTH = 520;
 export const CANVAS_HEIGHT = 560;
 
 export function getOffsetX() {
@@ -79,4 +79,18 @@ export const DIFFICULTY_RANK = {
   normal: 2,
   hard: 3,
   extreme: 4,
+};
+
+export const PIECE_IMAGES_PATH = {
+  stripes: "/static/assets/images/block_imgs/stripes.png",
+  x: "/static/assets/images/block_imgs/x.png",
+
+  redSpiral: "/static/assets/images/block_imgs/red_spiral.png",
+  orangeSpiral: "/static/assets/images/block_imgs/orange_spiral.png",
+  yellowSpiral: "/static/assets/images/block_imgs/yellow_spiral.png",
+  lightGreenSpiral: "/static/assets/images/block_imgs/light_green_spiral.png",
+  cyanSpiral: "/static/assets/images/block_imgs/cyan_spiral.png",
+  blueSpiral: "/static/assets/images/block_imgs/blue_spiral.png",
+  purpleSpiral: "/static/assets/images/block_imgs/purple_spiral.png",
+  pinkSpiral: "/static/assets/images/block_imgs/pink_spiral.png",
 };
