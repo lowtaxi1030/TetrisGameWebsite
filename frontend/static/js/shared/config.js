@@ -1,6 +1,6 @@
 export const BOARD_WIDTH = 350;
 export const CANVAS_WIDTH = 520;
-export const CANVAS_HEIGHT = 560;
+export const CANVAS_HEIGHT = 580;
 
 export function getOffsetX() {
   return Math.floor((CANVAS_WIDTH - BOARD_WIDTH) / 2);

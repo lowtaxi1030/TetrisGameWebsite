@@ -7,7 +7,10 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 1,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
+
   // ==================== 2 格 ====================
   {
     id: "domino_h",
@@ -19,6 +22,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 2,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "domino_v",
@@ -30,6 +35,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 2,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "diagonal_2",
@@ -41,7 +48,10 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 2,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
+
   // ==================== 3 格 ====================
   {
     id: "line_3",
@@ -54,6 +64,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 3,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "corner_3",
@@ -66,7 +78,10 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 2,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
+
   // ==================== 4 格 ====================
   {
     id: "zigzag_v",
@@ -80,6 +95,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 3,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "zigzag_h",
@@ -93,6 +110,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 3,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "s_shape",
@@ -106,6 +125,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 3,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "line_4_h",
@@ -119,6 +140,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 4,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "line_4_v",
@@ -132,6 +155,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 4,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "square_2",
@@ -145,6 +170,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 2,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "t_shape",
@@ -158,19 +185,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 3,
     enabled: true,
-  },
-  {
-    id: "t_shape_rev",
-    shape: [
-      [0, 1],
-      [1, 0],
-      [1, 1],
-      [1, 2],
-    ],
-    weight: 7,
-    minGameDifficulty: 1,
-    min_grid_size: 3,
-    enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "corner_4",
@@ -184,20 +200,10 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 3,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
-  {
-    id: "corner_4_rev",
-    shape: [
-      [0, 1],
-      [1, 1],
-      [2, 0],
-      [2, 1],
-    ],
-    weight: 7,
-    minGameDifficulty: 1,
-    min_grid_size: 3,
-    enabled: true,
-  },
+
   // ==================== 5 格 ====================
   {
     id: "cross_5",
@@ -212,6 +218,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 3,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "line_5_h",
@@ -226,6 +234,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 5,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "line_5_v",
@@ -240,6 +250,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 5,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "p_5",
@@ -254,20 +266,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 4,
     enabled: true,
-  },
-  {
-    id: "p_5_rev",
-    shape: [
-      [0, 0],
-      [0, 1],
-      [1, 0],
-      [1, 1],
-      [1, 2],
-    ],
-    weight: 4,
-    minGameDifficulty: 1,
-    min_grid_size: 4,
-    enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "hook_5",
@@ -282,20 +282,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 4,
     enabled: true,
-  },
-  {
-    id: "hook_5_rev",
-    shape: [
-      [2, 0],
-      [2, 1],
-      [1, 1],
-      [0, 1],
-      [0, 2],
-    ],
-    weight: 4,
-    minGameDifficulty: 1,
-    min_grid_size: 4,
-    enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "w_5",
@@ -310,6 +298,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 4,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "corner_5",
@@ -324,20 +314,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 3,
     enabled: true,
-  },
-  {
-    id: "corner_5_rev",
-    shape: [
-      [2, 2],
-      [1, 2],
-      [0, 2],
-      [0, 1],
-      [0, 0],
-    ],
-    weight: 4,
-    minGameDifficulty: 1,
-    min_grid_size: 3,
-    enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "u_shape",
@@ -352,6 +330,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 4,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "big_t",
@@ -366,6 +346,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 5,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "y_5",
@@ -380,7 +362,10 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 5,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
+
   // ==================== 6 格 ====================
   {
     id: "rectangle_6",
@@ -396,6 +381,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 5,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "line_6_v",
@@ -411,6 +398,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 8,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "big_l_6",
@@ -426,21 +415,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 5,
     enabled: true,
-  },
-  {
-    id: "big_l_6_rev",
-    shape: [
-      [0, 1],
-      [0, 2],
-      [0, 3],
-      [1, 3],
-      [2, 3],
-      [3, 3],
-    ],
-    weight: 5,
-    minGameDifficulty: 1,
-    min_grid_size: 5,
-    enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "stairs_6",
@@ -456,21 +432,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 6,
     enabled: true,
-  },
-  {
-    id: "stairs_6_rev",
-    shape: [
-      [2, 2],
-      [1, 2],
-      [1, 1],
-      [0, 2],
-      [0, 1],
-      [0, 0],
-    ],
-    weight: 5,
-    minGameDifficulty: 1,
-    min_grid_size: 6,
-    enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "stairs_b_6",
@@ -486,7 +449,27 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 15,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
+  {
+    id: "big_y_6",
+    shape: [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [2, 0],
+      [3, 0],
+      [4, 0],
+    ],
+    weight: 5,
+    minGameDifficulty: 1,
+    min_grid_size: 15,
+    enabled: true,
+    allowRotation: true,
+    allowFlip: true,
+  },
+
   // ==================== 7 格 ====================
   {
     id: "line_7",
@@ -503,6 +486,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 12,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "rectangle_7",
@@ -519,6 +504,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 5,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "big_t_a_7",
@@ -535,22 +522,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 15,
     enabled: true,
-  },
-  {
-    id: "big_t_a_7_rev",
-    shape: [
-      [3, 0],
-      [3, 1],
-      [3, 2],
-      [3, 3],
-      [2, 2],
-      [1, 2],
-      [0, 2],
-    ],
-    weight: 4,
-    minGameDifficulty: 1,
-    min_grid_size: 15,
-    enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "big_t_b_7",
@@ -567,6 +540,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 15,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "big_u_7",
@@ -583,7 +558,10 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 15,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
+
   // ==================== 8 格 ====================
   {
     id: "line_8",
@@ -601,6 +579,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 13,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "square_hole",
@@ -618,7 +598,10 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 8,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
+
   // ==================== 9 格 ====================
   {
     id: "line_9",
@@ -637,6 +620,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 14,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "square_3",
@@ -655,7 +640,10 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 10,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
+
   // ==================== 10 格 ====================
   {
     id: "line_10",
@@ -675,6 +663,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 15,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "big_stairs_a_10",
@@ -694,6 +684,8 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 15,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
   {
     id: "big_stairs_b_10",
@@ -713,7 +705,10 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 15,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
+
   // ==================== 12 格 ====================
   {
     id: "large_square_12",
@@ -735,5 +730,7 @@ export const PIECES = [
     minGameDifficulty: 1,
     min_grid_size: 15,
     enabled: true,
+    allowRotation: true,
+    allowFlip: true,
   },
 ];

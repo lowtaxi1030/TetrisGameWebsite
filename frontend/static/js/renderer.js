@@ -63,6 +63,7 @@ export function draw() {
   drawBoard(state.game.board, config.getGridSize(state.game.board.grid));
   drawPendingPlacement();
   drawPlacementHint();
+  drawBottomPanel();
   drawPieces(state.game.pieces);
   drawPreview(state.game.pieces);
 
@@ -211,6 +212,29 @@ function drawPlacementHint() {
     0.4,
     hintColor,
   );
+}
+
+function drawBottomPanel() {
+  ctx.save();
+  ctx.beginPath();
+
+  const x = 0;
+  const y = config.CANVAS_HEIGHT - 220;
+  const width = config.CANVAS_WIDTH;
+  const height = 210;
+
+  ctx.roundRect(x, y, width, height, 20);
+
+  let gradient = ctx.createLinearGradient(x, y, x + width, y);
+  gradient.addColorStop(0, "rgba(25, 5, 55, 0.9)");
+  gradient.addColorStop(1, "rgba(65, 15, 85, 0.9)");
+  ctx.fillStyle = gradient;
+  ctx.fill();
+
+  ctx.strokeStyle = "#7048a8";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.restore();
 }
 
 export let piecePositions = [];

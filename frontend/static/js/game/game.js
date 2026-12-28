@@ -5,6 +5,8 @@ import {
   PIECE_STYLE as pieceStyleName,
   Piece,
   rotatePattern,
+  reversePatternHor,
+  reversePatternVer,
 } from "./piece.js";
 import { pieceStyle } from "../pieceStyle.js";
 import * as config from "../shared/config.js";
@@ -30,7 +32,7 @@ export class Game {
     this.maxSolutionCount = 100; // 計算解法數量上限
     this.messages = [];
 
-    this.combo = 0;
+    this.combo = -1;
     this.maxCombo = 0;
     this.roundHasClear = false;
 
@@ -169,7 +171,7 @@ export class Game {
           30,
         );
         console.log(hasShowedCombo);
-        if (this.roundHasClear && !hasShowedCombo) {
+        if (this.combo >= 1 && this.roundHasClear && !hasShowedCombo) {
           hasShowedCombo = true;
           this.addFloatingText(
             `COMBO ${this.combo}  x${comboMultiplier.toFixed(1)}`,
@@ -189,7 +191,7 @@ export class Game {
           colors.gold,
           30,
         );
-        if (this.roundHasClear && !hasShowedCombo) {
+        if (this.combo >= 1 && this.roundHasClear && !hasShowedCombo) {
           hasShowedCombo = true;
           this.addFloatingText(
             `COMBO ${this.combo}  x${comboMultiplier.toFixed(1)}`,
@@ -206,7 +208,7 @@ export class Game {
 
     if (this.pieces.length === 0) {
       if (!this.roundHasClear) {
-        this.combo = 0;
+        this.combo = -1;
       }
       this.roundHasClear = false;
       this.generatePieces();
@@ -289,15 +291,27 @@ export class Game {
 
     this.pieces = Array.from({ length: this.piecesPerTurn }, (_, id) => {
       let attempts = 0;
-      let rotatedShape, imageRotation;
+      let finalShape, imageRotation;
       const weights = availablePieces.map((piece) => piece.weight);
       let selected, style;
       while (attempts < this.maxPieceAttempts) {
         selected = tool.randomChoices(availablePieces, weights, 1)[0];
-        rotatedShape = rotatePattern(
-          selected.shape,
-          Math.floor(Math.random() * 4),
-        );
+        finalShape = selected.allowRotation
+          ? selected.shape
+          : rotatePattern(selected.shape, Math.floor(Math.random() * 4));
+
+        if (selected.allowFlip) {
+          finalShape =
+            Math.floor(Math.random() * 2) === 1
+              ? finalShape
+              : reversePatternHor(finalShape);
+
+          finalShape =
+            Math.floor(Math.random() * 2) === 1
+              ? finalShape
+              : reversePatternVer(finalShape);
+        }
+
         style =
           pieceStyleName[Math.floor(Math.random() * pieceStyleName.length)] ??
           null;
@@ -306,7 +320,7 @@ export class Game {
           : 0;
         // console.log(imageRotation)
 
-        if (!this.canPlacePiece(rotatedShape)) {
+        if (!this.canPlacePiece(finalShape)) {
           attempts++;
           continue;
         }
@@ -314,7 +328,7 @@ export class Game {
         break;
       }
 
-      return new Piece(id, rotatedShape, style, imageRotation);
+      return new Piece(id, finalShape, style, imageRotation);
     });
   }
 

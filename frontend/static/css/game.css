@@ -1,3 +1,17 @@
+#game-info {
+  border: solid #7048a8 4px;
+  background: linear-gradient(
+    to right,
+    rgba(25, 5, 55, 0.9),
+    rgba(65, 15, 85, 0.9)
+  );
+  border-radius: 20px;
+  padding: 20px 80px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
 #highest-score {
   color: #ffffff;
 }
