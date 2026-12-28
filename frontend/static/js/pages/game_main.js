@@ -21,27 +21,36 @@ function setupInputs() {
   resetButton.addEventListener("click", input.handleResetGame);
 }
 
-function init() {
+async function init() {
   const saveData = loadGame();
-  state.game = new Game(gridSize, gridSize, saveData);
   setupInputs();
+  state.game = new Game(gridSize, gridSize, saveData);
   document.body.dataset.difficulty = state.game.difficultyConfig.id;
-  console.log(state.game.isNewRecord);
+  try {
+    const result = await api.fetchHighestScores();
+    const gridData = result.scores.find((item) => item.grid_size === gridSize);
+    const difficultyScore =
+      gridData?.difficulties?.[state.game.difficultyConfig.id] ?? 0;
+    state.highestScore = Math.max(state.highestScore, difficultyScore ?? 0);
+    state.initialHighestScore = state.highestScore;
+  } catch (error) {
+    console.error("取得最高分失敗：", error);
+    alert("取得最高分失敗，請稍後再試！");
+  }
+}
+
+let previousTime = null;
+let deltaTime = 0;
+
+function gameLoop(time) {
+  if (previousTime !== null) {
+    deltaTime = (time - previousTime) / 1000;
+  }
+  previousTime = time;
+  state.game.update(deltaTime);
+  draw();
+  requestAnimationFrame(gameLoop);
 }
 
 init();
-
-draw();
-
-try {
-  const result = await api.fetchHighestScores();
-  const record = result.scores.find(
-    (item) =>
-      item.grid_size === gridSize &&
-      item.difficulty === state.game.difficultyConfig.id,
-  );
-  state.highestScore = Math.max(state.highestScore, record?.score ?? 0);
-} catch (error) {
-  console.error("取得最高分失敗：", error);
-  alert("取得最高分失敗，請稍後再試！");
-}
+requestAnimationFrame(gameLoop);

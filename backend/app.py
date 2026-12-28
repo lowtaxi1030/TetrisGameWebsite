@@ -27,10 +27,6 @@ app = flask.Flask(
     static_folder=FRONTEND_DIR / "static",
 )
 
-print("BASE_DIR:", BASE_DIR)
-print("STATIC_FOLDER:", app.static_folder)
-print("圖片是否存在:", (FRONTEND_DIR / "static/images/block_imgs/stripes.png").exists())
-
 db.init_db()
 
 

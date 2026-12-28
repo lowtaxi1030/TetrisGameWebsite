@@ -5,7 +5,7 @@ import * as input from "../input/grid_size_select_input.js";
 
 const gridSizeList = document.getElementById("grid-size-list");
 
-const sizes = [6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 22, 24, 25, 26, 27, 28, 30];
+const sizes = [6, 8, 9, 10, 12, 14, 15, 16, 18, 20];
 
 function makeCard(size) {
   const card = document.createElement("div");

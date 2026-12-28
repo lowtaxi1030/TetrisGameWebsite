@@ -1,7 +1,13 @@
+// import { state } from "../gameState.js";
+// import * as config from "../shared/config.js";
+// import * as colors from "../shared/colors.js";
+
 export class Board {
   constructor(rows, cols) {
     this.rows = rows;
     this.cols = cols;
+    this.grid = [];
+    this.rotationGrid = [];
     this.reset();
   }
 
@@ -18,9 +24,10 @@ export class Board {
     return this.grid[row][col];
   }
 
-  setCell(row, col, value) {
+  setCell(row, col, styleValue, rotationValue) {
     this.checkBounds(row, col);
-    this.grid[row][col] = value;
+    this.grid[row][col] = styleValue;
+    this.rotationGrid[row][col] = rotationValue;
   }
 
   canPlace([startRow, startCol], shape) {
@@ -34,13 +41,13 @@ export class Board {
     });
   }
 
-  place(startPos, shape, style) {
+  place(startPos, shape, styleName, imageRotation) {
     if (!this.canPlace(startPos, shape)) {
       throw new Error("Cannot place shape at the specified position");
     }
 
     for (const [row, col] of shape) {
-      this.setCell(startPos[0] + row, startPos[1] + col, style);
+      this.setCell(startPos[0] + row, startPos[1] + col, styleName, imageRotation);
     }
   }
 
@@ -59,12 +66,12 @@ export class Board {
     for (let row = 0; row < this.rows; row++) {
       for (let col = 0; col < this.cols; col++) {
         if (fullRows.has(row) || fullCols.has(col)) {
-          this.setCell(row, col, null);
+          this.setCell(row, col, null, 0);
         }
       }
     }
 
-    return [fullRows.size, fullCols.size];
+    return [fullRows, fullCols];
   }
 
   isFull() {
@@ -75,21 +82,25 @@ export class Board {
     this.grid = Array.from({ length: this.rows }, () =>
       Array(this.cols).fill(null),
     );
+    this.rotationGrid = Array.from({ length: this.rows }, () =>
+      Array(this.cols).fill(0),
+    );
   }
 
   clone() {
     const newBoard = new Board(this.rows, this.cols);
     newBoard.grid = this.grid.map((row) => [...row]);
+    newBoard.rotationGrid = this.rotationGrid.map((row) => [...row]);
     return newBoard;
   }
 
-  simulatePlace(startPos, shape, style) {
+  simulatePlace(startPos, shape, styleName) {
     const newBoard = this.clone();
     if (!newBoard.canPlace(startPos, shape)) {
       return null;
     }
 
-    newBoard.place(startPos, shape, style);
+    newBoard.place(startPos, shape, styleName);
     newBoard.clearFullLines();
     return newBoard;
   }

@@ -1,4 +1,4 @@
-import { draw, piecePositions } from "../renderer.js";
+import { piecePositions } from "../renderer.js";
 import { state } from "../gameState.js";
 import * as api from "../shared/api.js";
 import { getPlacementPosition } from "../placement.js";
@@ -48,8 +48,6 @@ async function handlePlacePiece() {
     const placed = state.game.placePiece(pieceId, [row, col]);
 
     if (placed && state.game.score > state.highestScore) {
-      state.game.isNewRecord = true;
-
       submitHighestScore();
     }
     scoreDisplay.classList.toggle("is-highest", state.game.isNewRecord);
@@ -78,5 +76,6 @@ export function handleResetGame() {
   state.selectedPieceId = null;
   state.isDragging = false;
   state.game.isNewRecord = false;
+  state.initialHighestScore = state.highestScore;
   scoreDisplay.classList.remove("is-highest");
 }

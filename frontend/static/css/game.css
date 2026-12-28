@@ -38,27 +38,23 @@ canvas {
 }
 
 body[data-difficulty="easy"] {
-  --primary-color1: #0fbf15;
-  --primary-color2: #055a08;
   --image: url("../assets/images/easy.png");
 }
 
 body[data-difficulty="normal"] {
-  --primary-color1: #005ca7;
-  --primary-color2: #040a82;
   --image: url("../assets/images/normal.png");
 }
 
 body[data-difficulty="hard"] {
-  --primary-color1: #c52525;
-  --primary-color2: #d03400;
   --image: url("../assets/images/hard.png");
 }
 
 body[data-difficulty="extreme"] {
-  --primary-color1: #8c00ff;
-  --primary-color2: #400173;
   --image: url("../assets/images/extreme.png");
+}
+
+body[data-difficulty="master"] {
+  --image: url("../assets/images/master.png");
 }
 
 body {

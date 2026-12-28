@@ -1,6 +1,8 @@
 import { pieceStyle } from "../pieceStyle.js";
 
-export const PIECE_STYLE = Object.keys(pieceStyle).filter((key) => key !== "empty")
+export const PIECE_STYLE = Object.keys(pieceStyle).filter(
+  (key) => key !== "empty",
+);
 
 export function rotatePattern(pattern, turns = 1) {
   let rotated = [...pattern];
@@ -16,12 +18,15 @@ export function rotatePattern(pattern, turns = 1) {
 
   return rotated;
 }
-
+/**
+ * @property {string} style
+ */
 export class Piece {
-  constructor(id, shape, style) {
+  constructor(id, shape, style, imageRotation=0) {
     this.id = id;
     this.shape = shape;
     this.style = style;
+    this.imageRotation = imageRotation;
   }
 
   toDict() {
@@ -29,6 +34,7 @@ export class Piece {
       id: this.id,
       shape: this.shape,
       style: this.style,
+      imageRotation: this.imageRotation,
     };
   }
 }

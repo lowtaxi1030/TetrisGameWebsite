@@ -10,11 +10,14 @@ export function saveGame(game) {
         rows: game.board.rows,
         cols: game.board.cols,
         grid: game.board.grid,
+        rotationGrid: game.board.rotationGrid,
       },
       score: game.score,
       pieces: game.pieces,
       isNewRecord: game.isNewRecord,
       isGameOver: game.isGameOver,
+      combo: game.combo,
+      roundHasClear: game.roundHasClear,
     },
 
     settings: {

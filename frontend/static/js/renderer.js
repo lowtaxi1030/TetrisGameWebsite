@@ -55,90 +55,22 @@ function drawShape(startPos, poses) {
   ctx.fill();
 }
 
-// let frameCount = 0;
-
-// const timings = {
-//   drawBoard: 0,
-//   drawPendingPlacement: 0,
-//   drawPlacementHint: 0,
-//   drawPieces: 0,
-//   drawPreview: 0,
-//   total: 0,
-// };
-
-// let previousFrameTime = null;
-// let frameIntervalTotal = 0;
-// let frameIntervalCount = 0;
-
 export function draw() {
-  // const currentFrameTime = performance.now();
-
-  // if (previousFrameTime !== null) {
-  //   frameIntervalTotal += currentFrameTime - previousFrameTime;
-  //   frameIntervalCount++;
-  // }
-
-  // previousFrameTime = currentFrameTime;
-
-  // const frameStart = performance.now();
-
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   displayHighestScore();
   displayScore();
-
-  // let start = performance.now();
-  drawBoard(state.game.board.grid, config.getGridSize(state.game.board.grid));
-  // timings.drawBoard += performance.now() - start;
-
-  // start = performance.now();
+  drawBoard(state.game.board, config.getGridSize(state.game.board.grid));
   drawPendingPlacement();
-  // timings.drawPendingPlacement += performance.now() - start;
-
-  // start = performance.now();
   drawPlacementHint();
-  // timings.drawPlacementHint += performance.now() - start;
-
-  // start = performance.now();
   drawPieces(state.game.pieces);
-  // timings.drawPieces += performance.now() - start;
-
-  // start = performance.now();
   drawPreview(state.game.pieces);
-  // timings.drawPreview += performance.now() - start;
 
   drawGameOver();
 
-  // timings.total += performance.now() - frameStart;
-  // frameCount++;
-
-  // if (frameCount >= 60) {
-  //   console.table({
-  //     "平均耗時 (ms)": Object.fromEntries(
-  //       Object.entries(timings).map(([key, value]) => [
-  //         key,
-  //         (value / frameCount).toFixed(3),
-  //       ]),
-  //     ),
-  //   });
-
-  //   console.log("平均 FPS:", (1000 / (timings.total / frameCount)).toFixed(2));
-
-  //   frameCount = 0;
-  //   Object.keys(timings).forEach((key) => {
-  //     timings[key] = 0;
-  //   });
-
-  //   console.log(
-  //     "實際平均 FPS：",
-  //     (1000 / (frameIntervalTotal / frameIntervalCount)).toFixed(2),
-  //   );
-
-  //   frameIntervalTotal = 0;
-  //   frameIntervalCount = 0;
-  // }
-
-  requestAnimationFrame(draw);
+  state.game.messages.forEach((message) => {
+    message.draw(ctx);
+  });
 }
 
 const highestScoreDisplay = document.getElementById("highest-score");
@@ -162,17 +94,26 @@ function displayScore() {
 /**
  * 繪製整個遊戲棋盤。
  *
- * @param {(Array<number[] | null>)[]} grid - 棋盤的二維陣列
+ * @param {Board} board - Board類別
  * @param {number} gridSize - 單一格子的大小，單位 px
  */
-function drawBoard(grid, gridSize) {
-  for (let r = 0; r < grid.length; r++) {
-    for (let c = 0; c < grid[r].length; c++) {
+function drawBoard(board, gridSize) {
+  for (let r = 0; r < board.grid.length; r++) {
+    for (let c = 0; c < board.grid[r].length; c++) {
       let y = r * gridSize;
       let x = c * gridSize + config.getOffsetX();
-      const style = pieceStyle[grid[r][c]] ?? pieceStyle.empty;
+      const style = pieceStyle[board.grid[r][c]] ?? pieceStyle.empty;
       const image = images[style.image] ?? null;
-      drawCell([y, x], gridSize, style.color, style.borderColor, 1.0, image);
+      const rotation = board.rotationGrid[r][c];
+      drawCell(
+        [y, x],
+        gridSize,
+        style.color,
+        style.borderColor,
+        1.0,
+        image,
+        rotation,
+      );
     }
   }
 }
@@ -191,12 +132,25 @@ function drawCell(
   borderColor = null,
   alpha = 1.0,
   image = null,
+  imageRotation = 0,
+  overlayColor = null,
 ) {
+  // console.log("圖片旋轉角度：", imageRotation);
+  ctx.save();
   ctx.globalAlpha = alpha;
 
   const rect = [startPos[1], startPos[0], gridSize, gridSize];
   if (image && image.complete && image.naturalWidth > 0) {
-    ctx.drawImage(image, ...rect);
+    ctx.translate(startPos[1] + gridSize / 2, startPos[0] + gridSize / 2);
+    ctx.rotate((Math.PI / 180) * imageRotation);
+
+    ctx.drawImage(image, -(gridSize / 2), -(gridSize / 2), gridSize, gridSize);
+    // 顏色覆蓋
+    if (overlayColor !== null) {
+      ctx.fillStyle = config.arrayToRGB(overlayColor);
+      ctx.globalAlpha = alpha * 0.7;
+      ctx.fillRect(-gridSize / 2, -gridSize / 2, gridSize, gridSize);
+    }
   } else {
     ctx.fillStyle = config.arrayToRGB(gridColor);
     ctx.fillRect(...rect);
@@ -204,9 +158,13 @@ function drawCell(
 
   if (borderColor !== null) {
     ctx.strokeStyle = config.arrayToRGB(borderColor);
-    ctx.strokeRect(...rect);
+    if (image && image.complete && image.naturalWidth > 0) {
+      ctx.strokeRect(-(gridSize / 2), -(gridSize / 2), gridSize, gridSize);
+    } else {
+      ctx.strokeRect(...rect);
+    }
   }
-  ctx.globalAlpha = 1.0;
+  ctx.restore();
 }
 
 function drawPendingPlacement() {
@@ -303,6 +261,8 @@ function drawPiece(
       borderColor ?? style.borderColor,
       alpha,
       image,
+      piece.imageRotation,
+      gridColor,
     );
   }
 }

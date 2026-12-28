@@ -1,9 +1,17 @@
 import { Board } from "./board.js";
+import { state } from "../gameState.js";
 import { PIECES } from "./piecePattern.js";
-import { PIECE_STYLE, Piece, rotatePattern } from "./piece.js";
+import {
+  PIECE_STYLE as pieceStyleName,
+  Piece,
+  rotatePattern,
+} from "./piece.js";
+import { pieceStyle } from "../pieceStyle.js";
 import * as config from "../shared/config.js";
 import * as tool from "../shared/tool.js";
+import * as colors from "../shared/colors.js";
 import { saveGame } from "./storage.js";
+import { FloatingText } from "../floating_text.js";
 
 export class Game {
   constructor(rows, cols, saveData = null) {
@@ -12,12 +20,19 @@ export class Game {
     this.board = new Board(rows, cols);
     this.score = 0;
     this.pieces = [];
+
     this.isNewRecord = false;
     this.isGameOver = false;
+
     this.piecesPerTurn = 3;
     this.maxPieceAttempts = 5; // 單一方塊最多抽選次數
     this.maxSetAttempts = 8; // 整組方塊最多生成次數
     this.maxSolutionCount = 100; // 計算解法數量上限
+    this.messages = [];
+
+    this.combo = 0;
+    this.maxCombo = 0;
+    this.roundHasClear = false;
 
     const params = new URLSearchParams(window.location.search);
 
@@ -37,16 +52,38 @@ export class Game {
         this.saveData.game.board.cols,
       );
       this.board.grid = this.saveData.game.board.grid.map((row) => [...row]);
+      this.board.rotationGrid = this.saveData.game.board.rotationGrid.map(
+        (row) => [...row],
+      );
+
       this.score = this.saveData.game.score;
       this.pieces = this.saveData.game.pieces.map(
-        (piece) => new Piece(piece.id, piece.shape, piece.style),
+        (piece) =>
+          new Piece(piece.id, piece.shape, piece.style, piece.imageRotation),
       );
       this.isNewRecord = this.saveData.game.isNewRecord;
       this.isGameOver = this.saveData.game.isGameOver;
+      this.combo = this.saveData.game.combo;
+      console.log(this.combo)
+      this.roundHasClear = this.saveData.game.roundHasClear;
     } else {
       this.generatePieces();
       this.reset();
     }
+  }
+
+  update(deltaTime) {
+    this.messages.forEach((message) => {
+      message.update(deltaTime);
+    });
+    this.messages.filter((message) => !message.isExpired());
+    state.game.isNewRecord = state.game.score > state.initialHighestScore;
+  }
+
+  addFloatingText(message, x, y, color, size = 24) {
+    this.messages.push(
+      new FloatingText(message, x, y, color, `${size}px Arial`, 30, 1.0, 3),
+    );
   }
 
   placePiece(pieceId, startPos) {
@@ -62,16 +99,90 @@ export class Game {
       return false;
     }
 
-    this.board.place(startPos, currentPiece.shape, currentPiece.style);
+    const multiplier = this.difficultyConfig.multiplier;
+
+    this.board.place(
+      startPos,
+      currentPiece.shape,
+      currentPiece.style,
+      currentPiece.imageRotation,
+    );
+    for (let [y, x] of currentPiece.shape) {
+      const gridSize = config.getGridSize(state.game.board.grid);
+      const actualY = startPos[0] + y;
+      const actualX = startPos[1] + x;
+
+      const displayY = (actualY + 0.25) * gridSize;
+      const displayX = (actualX + 0.25) * gridSize;
+
+      this.addFloatingText(`+${multiplier}`, displayX, displayY, colors.white);
+    }
     const [clearedRows, clearedCols] = this.board.clearFullLines();
-    this.score +=
-      currentPiece.shape.length +
-      this.board.rows * clearedRows +
-      this.board.cols * clearedCols;
+
+    const clearCount = clearedRows.size + clearedCols.size;
+
+    if (clearCount > 0) {
+      this.roundHasClear = true;
+      this.combo++;
+    }
+    let hasShowedCombo = false;
+
+    const gridSize = config.getGridSize(this.board.grid);
+    for (const r of clearedRows) {
+      const actualY = (r + 0.25) * gridSize;
+      state.game.addFloatingText(
+        `+${this.board.rows * multiplier}`,
+        0,
+        Math.max(actualY, gridSize),
+        colors.gold,
+        30,
+      );
+      console.log(hasShowedCombo);
+      if (this.roundHasClear && !hasShowedCombo) {
+        hasShowedCombo = true;
+        this.addFloatingText(
+          `combo${this.combo}`,
+          gridSize,
+          Math.max(actualY + gridSize, gridSize * 2),
+          colors.cyan,
+        );
+      }
+    }
+
+    for (const c of clearedCols) {
+      const actualX = (c + 0.25) * gridSize;
+      state.game.addFloatingText(
+        `+${this.board.cols * multiplier}`,
+        actualX,
+        config.BOARD_WIDTH,
+        colors.gold,
+        30,
+      );
+      if (this.roundHasClear && !hasShowedCombo) {
+        hasShowedCombo = true;
+        this.addFloatingText(
+          `combo${this.combo}`,
+          actualX + gridSize,
+          config.BOARD_WIDTH + gridSize,
+          colors.cyan,
+        );
+      }
+    }
+
+    this.score += Math.round(
+      (currentPiece.shape.length +
+        this.board.rows * clearedRows.size +
+        this.board.cols * clearedCols.size) *
+        multiplier,
+    );
     /*存檔做好後再加上 *this.difficultyId["multiplier"]*/
     this.pieces = this.pieces.filter((piece) => piece !== currentPiece);
 
     if (this.pieces.length === 0) {
+      if (!this.roundHasClear) {
+        this.combo = 0;
+      }
+      this.roundHasClear = false;
       this.generatePieces();
     } else {
       this.isGameOver = this.checkGameOver();
@@ -152,14 +263,22 @@ export class Game {
 
     this.pieces = Array.from({ length: this.piecesPerTurn }, (_, id) => {
       let attempts = 0;
-      let rotatedShape;
+      let rotatedShape, imageRotation;
       const weights = availablePieces.map((piece) => piece.weight);
+      let selected, style;
       while (attempts < this.maxPieceAttempts) {
-        let selected = tool.randomChoices(availablePieces, weights, 1)[0];
+        selected = tool.randomChoices(availablePieces, weights, 1)[0];
         rotatedShape = rotatePattern(
           selected.shape,
           Math.floor(Math.random() * 4),
         );
+        style =
+          pieceStyleName[Math.floor(Math.random() * pieceStyleName.length)] ??
+          null;
+        imageRotation = pieceStyle[style]?.image
+          ? Math.floor(Math.random() * 4) * 90
+          : 0;
+        // console.log(imageRotation)
 
         if (!this.canPlacePiece(rotatedShape)) {
           attempts++;
@@ -169,11 +288,7 @@ export class Game {
         break;
       }
 
-      return new Piece(
-        id,
-        rotatedShape,
-        PIECE_STYLE[Math.floor(Math.random() * PIECE_STYLE.length)],
-      );
+      return new Piece(id, rotatedShape, style, imageRotation);
     });
   }
 

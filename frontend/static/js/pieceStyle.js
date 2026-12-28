@@ -36,48 +36,54 @@ export const pieceStyle = {
   gold: { color: [255, 160, 0], borderColor: [255, 224, 130], image: null },
 
   // 圖片
-  stripes: { color: colors.black, borderColor: colors.white, image: "stripes" },
-  x: {color: colors.black, borderColor: colors.gray, image: "x" },
+  stripes: { color: colors.black, borderColor: null, image: "stripes" },
+  x: { color: colors.black, borderColor: colors.gray, image: "x" },
+  eyes: { color: colors.darkRed, borderColor: null, image: "eyes" },
 
   redSpiral: {
     color: colors.red,
-    borderColor: colors.darkRed,
+    borderColor: null,
     image: "redSpiral",
   },
   orangeSpiral: {
     color: colors.orange,
-    borderColor: colors.darkBrown,
+    borderColor: null,
     image: "orangeSpiral",
   },
   yellowSpiral: {
     color: colors.yellow,
-    borderColor: colors.brown,
+    borderColor: null,
     image: "yellowSpiral",
   },
   lightGreenSpiral: {
     color: colors.lightGreen,
-    borderColor: colors.darkGreen,
+    borderColor: null,
     image: "lightGreenSpiral",
   },
   cyanSpiral: {
     color: colors.cyan,
-    borderColor: colors.coral,
+    borderColor: null,
     image: "cyanSpiral",
   },
   blueSpiral: {
     color: colors.blue,
-    borderColor: colors.red,
+    borderColor: null,
     image: "blueSpiral",
   },
   purpleSpiral: {
     color: colors.purple,
-    borderColor: colors.indigo,
+    borderColor: null,
     image: "purpleSpiral",
   },
   pinkSpiral: {
     color: colors.pink,
-    borderColor: colors.cyan,
+    borderColor: null,
     image: "pinkSpiral",
+  },
+  rainbow: {
+    color: colors.brown,
+    borderColor: null,
+    image: "rainbow",
   },
 
   // 預設
