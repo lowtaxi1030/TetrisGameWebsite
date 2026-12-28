@@ -64,7 +64,7 @@ export class Game {
       this.isNewRecord = this.saveData.game.isNewRecord;
       this.isGameOver = this.saveData.game.isGameOver;
       this.combo = this.saveData.game.combo;
-      console.log(this.combo)
+      console.log(this.combo);
       this.roundHasClear = this.saveData.game.roundHasClear;
     } else {
       this.generatePieces();
@@ -99,7 +99,7 @@ export class Game {
       return false;
     }
 
-    const multiplier = this.difficultyConfig.multiplier;
+    const difficultyMultiplier = this.difficultyConfig.multiplier;
 
     this.board.place(
       startPos,
@@ -115,7 +115,12 @@ export class Game {
       const displayY = (actualY + 0.25) * gridSize;
       const displayX = (actualX + 0.25) * gridSize;
 
-      this.addFloatingText(`+${multiplier}`, displayX, displayY, colors.white);
+      this.addFloatingText(
+        `+${difficultyMultiplier}`,
+        displayX,
+        displayY,
+        colors.white,
+      );
     }
     const [clearedRows, clearedCols] = this.board.clearFullLines();
 
@@ -127,54 +132,75 @@ export class Game {
     }
     let hasShowedCombo = false;
 
-    const gridSize = config.getGridSize(this.board.grid);
-    for (const r of clearedRows) {
-      const actualY = (r + 0.25) * gridSize;
-      state.game.addFloatingText(
-        `+${this.board.rows * multiplier}`,
-        0,
-        Math.max(actualY, gridSize),
-        colors.gold,
-        30,
-      );
-      console.log(hasShowedCombo);
-      if (this.roundHasClear && !hasShowedCombo) {
-        hasShowedCombo = true;
-        this.addFloatingText(
-          `combo${this.combo}`,
-          gridSize,
-          Math.max(actualY + gridSize, gridSize * 2),
-          colors.cyan,
-        );
-      }
-    }
-
-    for (const c of clearedCols) {
-      const actualX = (c + 0.25) * gridSize;
-      state.game.addFloatingText(
-        `+${this.board.cols * multiplier}`,
-        actualX,
-        config.BOARD_WIDTH,
-        colors.gold,
-        30,
-      );
-      if (this.roundHasClear && !hasShowedCombo) {
-        hasShowedCombo = true;
-        this.addFloatingText(
-          `combo${this.combo}`,
-          actualX + gridSize,
-          config.BOARD_WIDTH + gridSize,
-          colors.cyan,
-        );
-      }
-    }
-
+    // 各種倍率計算
+    let baseScore = currentPiece.shape.length;
+    let multiClearMultiplier = 1 + clearCount * 0.2;
+    let clearScore =
+      this.board.rows * clearedRows.size + this.board.cols * clearedCols.size;
+    let comboMultiplier = 1 + this.combo * 0.2;
     this.score += Math.round(
-      (currentPiece.shape.length +
-        this.board.rows * clearedRows.size +
-        this.board.cols * clearedCols.size) *
-        multiplier,
+      (baseScore + clearScore * multiClearMultiplier * comboMultiplier) *
+        difficultyMultiplier,
     );
+
+    const gridSize = config.getGridSize(this.board.grid);
+    {
+      const rowScore = Math.round(
+        this.board.rows *
+          multiClearMultiplier *
+          comboMultiplier *
+          difficultyMultiplier,
+      );
+
+      const colScore = Math.round(
+        this.board.cols *
+          multiClearMultiplier *
+          comboMultiplier *
+          difficultyMultiplier,
+      );
+
+      for (const r of clearedRows) {
+        const actualY = (r + 0.25) * gridSize;
+        state.game.addFloatingText(
+          `+${rowScore}`,
+          0,
+          Math.max(actualY, gridSize),
+          colors.gold,
+          30,
+        );
+        console.log(hasShowedCombo);
+        if (this.roundHasClear && !hasShowedCombo) {
+          hasShowedCombo = true;
+          this.addFloatingText(
+            `COMBO ${this.combo}  x${comboMultiplier.toFixed(1)}`,
+            gridSize,
+            Math.max(actualY + gridSize, gridSize * 2),
+            colors.cyan,
+          );
+        }
+      }
+
+      for (const c of clearedCols) {
+        const actualX = (c + 0.25) * gridSize;
+        state.game.addFloatingText(
+          `+${colScore}`,
+          actualX,
+          config.BOARD_WIDTH,
+          colors.gold,
+          30,
+        );
+        if (this.roundHasClear && !hasShowedCombo) {
+          hasShowedCombo = true;
+          this.addFloatingText(
+            `COMBO ${this.combo}  x${comboMultiplier.toFixed(1)}`,
+            actualX + gridSize,
+            config.BOARD_WIDTH + gridSize,
+            colors.cyan,
+          );
+        }
+      }
+    }
+
     /*存檔做好後再加上 *this.difficultyId["multiplier"]*/
     this.pieces = this.pieces.filter((piece) => piece !== currentPiece);
 
