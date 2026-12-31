@@ -18,6 +18,7 @@ export function saveGame(game) {
       isGameOver: game.isGameOver,
       combo: game.combo,
       roundHasClear: game.roundHasClear,
+      statistics: game.statistics,
     },
 
     settings: {

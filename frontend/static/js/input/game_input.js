@@ -79,3 +79,16 @@ export function handleResetGame() {
   state.initialHighestScore = state.highestScore;
   scoreDisplay.classList.remove("is-highest");
 }
+
+const gameInfo = document.getElementById("game-info");
+const openInfoButton = document.getElementById("open-info");
+
+export function handleCloseInfo() {
+  gameInfo.hidden = true;
+  openInfoButton.hidden = false;
+}
+
+export function handleOpenInfo() {
+  gameInfo.hidden = false;
+  openInfoButton.hidden = true;
+}

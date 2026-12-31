@@ -7,6 +7,8 @@ import { loadGame } from "../game/storage.js";
 
 const canvas = document.getElementById("game-board");
 const resetButton = document.getElementById("reset-button");
+const closeInfoButton = document.getElementById("close-info");
+const openInfoButton = document.getElementById("open-info");
 const savedGridSize = Number(localStorage.getItem("grid_size"));
 const gridSize =
   Number.isInteger(savedGridSize) && savedGridSize > 0 ? savedGridSize : 15;
@@ -19,6 +21,8 @@ function setupInputs() {
   // canvas.addEventListener("pointercancel", input.handleMouseUp);
 
   resetButton.addEventListener("click", input.handleResetGame);
+  closeInfoButton.addEventListener("click", input.handleCloseInfo);
+  openInfoButton.addEventListener("click", input.handleOpenInfo);
 }
 
 async function init() {

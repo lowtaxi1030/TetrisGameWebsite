@@ -33,8 +33,28 @@ export class Game {
     this.messages = [];
 
     this.combo = -1;
-    this.maxCombo = 0;
     this.roundHasClear = false;
+
+    this.statistics = {
+      // 基本數量
+      totalClearedRows: 0,
+      totalClearedCols: 0,
+      totalPiecesPlaced: 0,
+      totalClearEvents: 0,
+
+      // 得分統計
+      highestPlacementScore: 0,
+      averagePlacementScore: 0,
+
+      // 單次消除紀錄
+      maxClearedLinesPerPlacement: 0,
+      maxClearedRowsPerPlacement: 0,
+      maxClearedColsPerPlacement: 0,
+
+      // COMBO 與消除紀錄
+      maxCombo: 0,
+      maxClearCount: 0,
+    };
 
     const params = new URLSearchParams(window.location.search);
 
@@ -66,8 +86,8 @@ export class Game {
       this.isNewRecord = this.saveData.game.isNewRecord;
       this.isGameOver = this.saveData.game.isGameOver;
       this.combo = this.saveData.game.combo;
-      console.log(this.combo);
       this.roundHasClear = this.saveData.game.roundHasClear;
+      this.statistics = this.saveData.game.statistics;
     } else {
       this.generatePieces();
       this.reset();
@@ -109,6 +129,7 @@ export class Game {
       currentPiece.style,
       currentPiece.imageRotation,
     );
+    this.statistics.totalPiecesPlaced++;
     for (let [y, x] of currentPiece.shape) {
       const gridSize = config.getGridSize(state.game.board.grid);
       const actualY = startPos[0] + y;
@@ -126,24 +147,52 @@ export class Game {
     }
     const [clearedRows, clearedCols] = this.board.clearFullLines();
 
+    this.statistics.totalClearedCols += clearedCols.size;
+    this.statistics.totalClearedRows += clearedRows.size;
+
     const clearCount = clearedRows.size + clearedCols.size;
+
+    this.statistics.maxClearedLinesPerPlacement = Math.max(
+      clearCount,
+      this.statistics.maxClearedLinesPerPlacement,
+    );
+
+    this.statistics.maxClearedRowsPerPlacement = Math.max(
+      clearedRows.size,
+      this.statistics.maxClearedRowsPerPlacement,
+    );
+
+    this.statistics.maxClearedColsPerPlacement = Math.max(
+      clearedCols.size,
+      this.statistics.maxClearedColsPerPlacement,
+    );
 
     if (clearCount > 0) {
       this.roundHasClear = true;
       this.combo++;
+      this.statistics.maxCombo = Math.max(this.combo, this.statistics.maxCombo);
+      this.statistics.totalClearEvents++;
     }
     let hasShowedCombo = false;
 
     // 各種倍率計算
-    let baseScore = currentPiece.shape.length;
-    let multiClearMultiplier = 1 + clearCount * 0.2;
-    let clearScore =
+    const baseScore = currentPiece.shape.length;
+    const multiClearMultiplier = 1 + clearCount * 0.2;
+    const clearScore =
       this.board.rows * clearedRows.size + this.board.cols * clearedCols.size;
-    let comboMultiplier = 1 + this.combo * 0.2;
-    this.score += Math.round(
+    const comboMultiplier = 1 + this.combo * 0.2;
+    const finalScore = Math.round(
       (baseScore + clearScore * multiClearMultiplier * comboMultiplier) *
         difficultyMultiplier,
     );
+    this.score += finalScore;
+    this.statistics.highestPlacementScore = Math.max(
+      this.statistics.highestPlacementScore,
+      finalScore,
+    );
+
+    this.statistics.averagePlacementScore =
+      this.score / this.statistics.totalPiecesPlaced;
 
     const gridSize = config.getGridSize(this.board.grid);
     {
@@ -171,7 +220,7 @@ export class Game {
           30,
         );
         console.log(hasShowedCombo);
-        if (this.combo >= 1 && this.roundHasClear && !hasShowedCombo) {
+        if (this.combo > 1 && this.roundHasClear && !hasShowedCombo) {
           hasShowedCombo = true;
           this.addFloatingText(
             `COMBO ${this.combo}  x${comboMultiplier.toFixed(1)}`,
@@ -389,7 +438,30 @@ export class Game {
     this.score = 0;
     this.isNewRecord = false;
     this.isGameOver = false;
+    this.combo = -1;
+    this.roundHasClear = false;
     this.generatePieces();
     saveGame(this);
+
+    this.statistics = {
+      // 基本數量
+      totalClearedRows: 0,
+      totalClearedCols: 0,
+      totalPiecesPlaced: 0,
+      totalClearEvents: 0,
+
+      // 得分統計
+      highestPlacementScore: 0,
+      averagePlacementScore: 0,
+
+      // 單次消除紀錄
+      maxClearedLinesPerPlacement: 0,
+      maxClearedRowsPerPlacement: 0,
+      maxClearedColsPerPlacement: 0,
+
+      // COMBO 與消除紀錄
+      maxCombo: 0,
+      maxClearCount: 0,
+    };
   }
 }

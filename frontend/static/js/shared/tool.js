@@ -54,3 +54,21 @@ export function loop(times, func) {
 export function clamp(start, end, num) {
   return Math.min(Math.max(num, start), end);
 }
+
+/**
+ * @param {any[]} textes
+ * @param {any[]} textStyles
+ */
+export function showTextWithCtx(ctx, textes, textStyles, x, y, lineGap) {
+  ctx.save();
+  let drawY = y;
+  let lastStyle = textStyles[0] ?? textStyles;
+  for (let [i, t] of Object.entries(textes)) {
+    lastStyle = textStyles[i] ?? lastStyle;
+
+    ctx.font = lastStyle;
+    ctx.fillText(t, x, drawY);
+    drawY += lineGap;
+  }
+  ctx.restore();
+}

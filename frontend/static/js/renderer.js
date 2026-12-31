@@ -69,6 +69,8 @@ export function draw() {
 
   drawGameOver();
 
+  drawGameInfo();
+
   state.game.messages.forEach((message) => {
     message.draw(ctx);
   });
@@ -313,4 +315,61 @@ function drawPreview(pieces) {
 const gameOverElement = document.getElementById("game-over");
 function drawGameOver() {
   gameOverElement.style.display = state.game.isGameOver ? "flex" : "none";
+}
+
+const infoCanvas = document.getElementById("info-board");
+const infoCtx = infoCanvas.getContext("2d");
+function drawGameInfo() {
+  infoCtx.save();
+  // 畫背景
+  {
+    infoCanvas.width = 350;
+    infoCanvas.height = 795;
+
+    infoCtx.beginPath();
+    let gradient = infoCtx.createLinearGradient(
+      0,
+      0,
+      infoCanvas.width,
+      infoCanvas.height,
+    );
+    gradient.addColorStop(0, "rgba(25, 5, 55, 0.9)");
+    gradient.addColorStop(1, "rgba(65, 15, 85, 0.9)");
+    infoCtx.fillStyle = gradient;
+
+    infoCtx.roundRect(0, 0, infoCanvas.width, infoCanvas.height, 20);
+    infoCtx.fill();
+  }
+
+  infoCtx.fillStyle = "#ffffff";
+  infoCtx.textAlign = "center";
+  infoCtx.textBaseline = "middle";
+  tool.showTextWithCtx(
+    infoCtx,
+    [
+      "本次遊玩數據",
+      "", // 相當於多換一行
+      `難度: ${state.game.difficultyConfig.id}`,
+      `目前${state.game.isNewRecord ? "已破紀錄" : "未破紀錄"}`,
+      "",
+      `COMBO 次數: ${state.game.combo === -1 ? "No combo" : state.game.combo}`,
+      `最高 COMBO 次數: ${state.game.statistics.maxCombo}`,
+      "",
+      `總放置方塊量: ${state.game.statistics.totalPiecesPlaced}`,
+      `總消除橫排量: ${state.game.statistics.totalClearedRows}`,
+      `總消除直排量: ${state.game.statistics.totalClearedCols}`,
+      "",
+      `一次放置最高消除排數: ${state.game.statistics.maxClearedLinesPerPlacement}`,
+      `一次放置最高消除橫排量: ${state.game.statistics.maxClearedRowsPerPlacement}`,
+      `一次放置最高消除直排量: ${state.game.statistics.maxClearedColsPerPlacement}`,
+      "",
+      `單次放置最高分數: ${state.game.statistics.highestPlacementScore}`,
+      `單次放置平均分數: ${Math.round(state.game.statistics.averagePlacementScore * 100) / 100}`,
+    ],
+    ["34px Arial", "24px Arial"],
+    infoCanvas.width / 2,
+    40,
+    32,
+  );
+  infoCtx.restore();
 }

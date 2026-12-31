@@ -1,4 +1,18 @@
-#game-info {
+#game-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+}
+
+#game-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#game-header {
+  display: block;
   border: solid #7048a8 4px;
   background: linear-gradient(
     to right,
@@ -45,6 +59,55 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+}
+
+#game-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#game-info[hidden] {
+  display: none;
+}
+
+#info-board {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+#open-info {
+  color: var(--text-light);
+  background: linear-gradient(to right, #200054, #9b006c);
+
+  border: #fff solid 3px;
+
+  width: 270px;
+  height: 50px;
+}
+
+#open-info[hidden] {
+  display: none;
+}
+
+#close-info {
+  color: var(--text-light);
+  background: linear-gradient(to right, #200054, #9b006c);
+
+  border: #fff solid 3px;
+
+  width: 270px;
+  height: 50px;
+
+  margin-top: -80px;
+}
+
+#close-info:not(:disabled):hover {
+  border: #1eff00 solid 4px;
+}
+
+#close-info:not(:disabled):active {
+  border: #00087f solid 4px;
 }
 
 canvas {
