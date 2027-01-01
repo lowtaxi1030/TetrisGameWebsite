@@ -14,6 +14,6 @@ export function handleDifficultyCardClick(event, startButton) {
 export function handleStartButtonClick() {
   if (selectedDifficulty) {
     const difficulty = selectedDifficulty.dataset.difficulty;
-    window.location.href = `/game?difficulty=${difficulty}`;
+    window.location.href = `/normal/game?difficulty=${difficulty}`;
   }
 }

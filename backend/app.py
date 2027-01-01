@@ -36,24 +36,47 @@ def index():
     return flask.render_template("index.html")
 
 
-@app.route("/grid_size_select")
-def grid_size_select_page():
-    return flask.render_template("grid_size_select.html")
-
-
-@app.route("/difficulty_select")
-def difficulty_select_page():
-    return flask.render_template("difficulty_select.html")
-
-
-@app.route("/game")
-def game_page():
-    return flask.render_template("game.html")
-
-
 @app.route("/settings")
 def settings_page():
     return flask.render_template("settings.html")
+
+
+@app.route("/normal/grid_size_select")
+def grid_size_select_page():
+    return flask.render_template("normal/grid_size_select.html")
+
+
+@app.route("/normal/difficulty_select")
+def difficulty_select_page():
+    return flask.render_template("normal/difficulty_select.html")
+
+
+@app.route("/normal/game")
+def game_page():
+    return flask.render_template("normal/game.html")
+
+
+@app.route("/upgrade")
+def upgrade_index_page():
+    return flask.render_template("upgrade/index.html")
+
+
+@app.route("/upgrade/game")
+def upgrade_game_page():
+    return flask.render_template("upgrade/game.html")
+
+@app.route("/upgrade/shop")
+def upgrade_shop_page():
+    return flask.render_template("upgrade/shop.html")
+
+@app.route("/upgrade/market")
+def upgrade_market_page():
+    return flask.render_template("upgrade/market.html")
+
+@app.route("/upgrade/collection")
+def upgrade_collection_page():
+    return flask.render_template("upgrade/collection.html")
+
 
 
 @app.route("/api/highest-scores", methods=["GET"])

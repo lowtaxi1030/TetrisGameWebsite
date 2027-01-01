@@ -1,9 +1,9 @@
-import * as api from "../shared/api.js";
-import { state } from "../gameState.js";
-import { draw } from "../renderer.js";
-import * as input from "../input/game_input.js";
-import { Game } from "../game/game.js";
-import { loadGame } from "../game/storage.js";
+import * as api from "../../shared/api.js";
+import { state } from "../../gameState.js";
+import { draw } from "../../renderer.js";
+import * as input from "../../input/normal/game_input.js";
+import { Game } from "../../game/game.js";
+import { loadGame } from "../../game/storage.js";
 
 const canvas = document.getElementById("game-board");
 const resetButton = document.getElementById("reset-button");

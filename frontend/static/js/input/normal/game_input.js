@@ -1,7 +1,7 @@
-import { piecePositions } from "../renderer.js";
-import { state } from "../gameState.js";
-import * as api from "../shared/api.js";
-import { getPlacementPosition } from "../placement.js";
+import { piecePositions } from "../../renderer.js";
+import { state } from "../../gameState.js";
+import * as api from "../../shared/api.js";
+import { getPlacementPosition } from "../../placement.js";
 
 const canvas = document.getElementById("game-board");
 export function handleMouseDown(event) {

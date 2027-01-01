@@ -23,6 +23,8 @@ export class Game {
     this.score = 0;
     this.pieces = [];
 
+    this.playedTime = 0;
+
     this.isNewRecord = false;
     this.isGameOver = false;
 
@@ -83,6 +85,8 @@ export class Game {
         (piece) =>
           new Piece(piece.id, piece.shape, piece.style, piece.imageRotation),
       );
+      this.playedTime = this.saveData.game.playedTime ?? 0;
+
       this.isNewRecord = this.saveData.game.isNewRecord;
       this.isGameOver = this.saveData.game.isGameOver;
       this.combo = this.saveData.game.combo;
@@ -100,6 +104,9 @@ export class Game {
     });
     this.messages.filter((message) => !message.isExpired());
     state.game.isNewRecord = state.game.score > state.initialHighestScore;
+    if (!this.isGameOver) {
+      this.playedTime += deltaTime;
+    }
   }
 
   addFloatingText(message, x, y, color, size = 24) {
@@ -443,6 +450,9 @@ export class Game {
     this.generatePieces();
     saveGame(this);
 
+    this.resetStatistics();
+  }
+  resetStatistics() {
     this.statistics = {
       // 基本數量
       totalClearedRows: 0,

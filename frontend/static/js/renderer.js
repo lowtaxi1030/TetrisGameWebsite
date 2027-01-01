@@ -347,29 +347,52 @@ function drawGameInfo() {
   tool.showTextWithCtx(
     infoCtx,
     [
-      "本次遊玩數據",
+      { text: "本次遊玩數據", font: "bold 38px Arial", lineGap: 30 },
       "", // 相當於多換一行
-      `難度: ${state.game.difficultyConfig.id}`,
-      `目前${state.game.isNewRecord ? "已破紀錄" : "未破紀錄"}`,
-      "",
-      `COMBO 次數: ${state.game.combo === -1 ? "No combo" : state.game.combo}`,
-      `最高 COMBO 次數: ${state.game.statistics.maxCombo}`,
-      "",
-      `總放置方塊量: ${state.game.statistics.totalPiecesPlaced}`,
-      `總消除橫排量: ${state.game.statistics.totalClearedRows}`,
-      `總消除直排量: ${state.game.statistics.totalClearedCols}`,
-      "",
-      `一次放置最高消除排數: ${state.game.statistics.maxClearedLinesPerPlacement}`,
-      `一次放置最高消除橫排量: ${state.game.statistics.maxClearedRowsPerPlacement}`,
-      `一次放置最高消除直排量: ${state.game.statistics.maxClearedColsPerPlacement}`,
-      "",
-      `單次放置最高分數: ${state.game.statistics.highestPlacementScore}`,
-      `單次放置平均分數: ${Math.round(state.game.statistics.averagePlacementScore * 100) / 100}`,
+      { text: "遊戲資訊", font: "30px Arial" },
+      {
+        textes: [
+          `難度: ${state.game.difficultyConfig.id}`,
+          `遊玩時間: ${Math.floor(state.game.playedTime / 60)}:${String(Math.floor(state.game.playedTime % 60)).padStart(2, "0")}`,
+          `目前${state.game.isNewRecord ? "已破紀錄" : "未破紀錄"}`,
+          "",
+        ],
+        font: "24px Arial",
+      },
+      {
+        text: "COMBO 紀錄",
+        font: "30px Arial",
+      },
+      {
+        textes: [
+          `目前 COMBO 次數: ${state.game.combo === -1 ? "No combo" : state.game.combo}`,
+          `最高 COMBO 次數: ${state.game.statistics.maxCombo}`,
+          "",
+        ],
+        font: "24px Arial",
+      },
+      {
+        text: "消除統計",
+        font: "30px Arial",
+      },
+      {
+        textes: [
+          `總放置方塊量: ${state.game.statistics.totalPiecesPlaced}`,
+          `總消除橫排量: ${state.game.statistics.totalClearedRows}`,
+          `總消除直排量: ${state.game.statistics.totalClearedCols}`,
+          "",
+          `一次放置最高消除排數: ${state.game.statistics.maxClearedLinesPerPlacement}`,
+          `一次放置最高消除橫排量: ${state.game.statistics.maxClearedRowsPerPlacement}`,
+          `一次放置最高消除直排量: ${state.game.statistics.maxClearedColsPerPlacement}`,
+          "",
+          `單次放置最高分數: ${state.game.statistics.highestPlacementScore}`,
+          `單次放置平均分數: ${Math.round(state.game.statistics.averagePlacementScore * 100) / 100}`,
+        ],
+        font: "24px Arial",
+      },
     ],
-    ["34px Arial", "24px Arial"],
     infoCanvas.width / 2,
     40,
-    32,
   );
   infoCtx.restore();
 }

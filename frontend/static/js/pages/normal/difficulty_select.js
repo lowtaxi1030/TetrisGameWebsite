@@ -1,6 +1,6 @@
-import * as config from "../shared/config.js";
-import * as input from "../input/difficulty_select_input.js";
-import * as api from "../shared/api.js";
+import * as config from "../../shared/config.js";
+import * as input from "../../input/normal/difficulty_select_input.js";
+import * as api from "../../shared/api.js";
 
 const difficultyCardsPattern = {
   master: {
@@ -119,7 +119,6 @@ function setCardBackgroundColor(card, difficultyConfig) {
 
 async function main() {
   const highestScore = await api.fetchHighestScores();
-  console.log(highestScore);
   startButton.addEventListener("click", input.handleStartButtonClick);
   makeDifficultyCards(highestScore);
 }

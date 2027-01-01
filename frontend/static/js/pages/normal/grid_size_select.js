@@ -1,6 +1,6 @@
-import * as config from "../shared/config.js";
-import * as colors from "../shared/colors.js";
-import * as input from "../input/grid_size_select_input.js";
+import * as config from "../../shared/config.js";
+import * as colors from "../../shared/colors.js";
+import * as input from "../../input/normal/grid_size_select_input.js";
 // import * as api from "../shared/api.js";
 
 const gridSizeList = document.getElementById("grid-size-list");

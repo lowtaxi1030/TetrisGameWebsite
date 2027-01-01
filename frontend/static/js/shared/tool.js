@@ -56,19 +56,48 @@ export function clamp(start, end, num) {
 }
 
 /**
- * @param {any[]} textes
- * @param {any[]} textStyles
+ * @param {Array[]} textes
  */
-export function showTextWithCtx(ctx, textes, textStyles, x, y, lineGap) {
+export function showTextWithCtx(ctx, textes, x, y) {
   ctx.save();
-  let drawY = y;
-  let lastStyle = textStyles[0] ?? textStyles;
-  for (let [i, t] of Object.entries(textes)) {
-    lastStyle = textStyles[i] ?? lastStyle;
 
+  let drawY = y;
+
+  let lastStyle =
+    textes.find(
+      (item) => typeof item === "object" && item !== null && item.font != null,
+    )?.font ?? "24px Arial";
+  let lastColor =
+    textes.find(
+      (item) => typeof item === "object" && item !== null && item.color != null,
+    )?.color ?? "#ffffff";
+  let lastLineGap =
+    textes.find(
+      (item) => typeof item === "object" && item !== null && item.lineGap != null,
+    )?.lineGap ?? 24;
+
+  for (const item of textes) {
+    lastStyle = item.font ?? lastStyle;
+    lastColor = item.color ?? lastColor;
+    lastLineGap = item.lineGap ?? lastLineGap;
     ctx.font = lastStyle;
-    ctx.fillText(t, x, drawY);
-    drawY += lineGap;
+    ctx.fillStyle = lastColor;
+
+    let lines = [];
+
+    if (typeof item === "string") {
+      lines = [item];
+    } else if (item.text) {
+      lines = [item.text];
+    } else if (item.textes) {
+      lines = item.textes;
+    }
+
+    for (const text of lines) {
+      ctx.fillText(text, x, drawY);
+      drawY += lastLineGap;
+    }
   }
+
   ctx.restore();
 }

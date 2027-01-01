@@ -1,0 +1,8 @@
+body {
+  background-image: url("../../assets/images/backgrounds/upgrade/default.png");
+
+  image-rendering: pixelated;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

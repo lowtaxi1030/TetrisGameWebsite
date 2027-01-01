@@ -2,13 +2,13 @@ import * as input from "../input/main_input.js";
 import * as api from "../shared/api.js";
 
 const startButton = document.getElementById("start-button");
+const upgradeModeButton = document.getElementById("upgrade-mode-button");
 const settingsButton = document.getElementById("settings-button");
 const highestScoreList = document.getElementById("score-list");
 
 function setupInput() {
-  if (!startButton || !settingsButton) return;
-
   startButton.addEventListener("click", input.handleStart);
+  upgradeModeButton.addEventListener("click", input.handleUpgrade);
   settingsButton.addEventListener("click", input.handleSettings);
 }
 

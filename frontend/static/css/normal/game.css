@@ -115,23 +115,23 @@ canvas {
 }
 
 body[data-difficulty="easy"] {
-  --image: url("../assets/images/easy.png");
+  --image: url("../../assets/images/backgrounds/normal/easy.png");
 }
 
 body[data-difficulty="normal"] {
-  --image: url("../assets/images/normal.png");
+  --image: url("../../assets/images/backgrounds/normal/normal.png");
 }
 
 body[data-difficulty="hard"] {
-  --image: url("../assets/images/hard.png");
+  --image: url("../../assets/images/backgrounds/normal/hard.png");
 }
 
 body[data-difficulty="extreme"] {
-  --image: url("../assets/images/extreme.png");
+  --image: url("../../assets/images/backgrounds/normal/extreme.png");
 }
 
 body[data-difficulty="master"] {
-  --image: url("../assets/images/master.png");
+  --image: url("../../assets/images/backgrounds/normal/master.png");
 }
 
 body {
